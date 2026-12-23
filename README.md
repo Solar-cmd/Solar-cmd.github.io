@@ -12,6 +12,8 @@ Open `index.html`, or host this folder anywhere. There is nothing to build or in
   A slot can also hold just a linked picture: `<article class="slot"><a href="https://example.com"><img src="shots/example.jpg" alt="Example home page"></a></article>`.
   Slots are 8:5, and about 3:4 on phones.
 
+- **404 page:** `404.html`. GitHub Pages shows it for any address that doesn't exist, so its links start from the root of the site.
+
 ## Files
 
 - `js/sky.js`: the edge-orbit background, plus its ripples and pointer light
@@ -20,6 +22,7 @@ Open `index.html`, or host this folder anywhere. There is nothing to build or in
 - `js/projects.js`: the drawing in each slot
 - `js/ui.js`: brackets, email, footer line
 - `js/boot.js`: the load-in log, which counts the real page
+- `js/lost.js`: the falling letters on the 404 page
 - `js/main.js`: load-in, scroll timeline, the loop
 
 ## Credits

@@ -24,10 +24,14 @@
     slots, n, w: 460, h: 288, R: 460, rot: 0, tilt: 0, cx: 0, cy: 0,
     hover: -1, front: 0, paused: false, still: false,
 
-    resize() {
+    /* where the stage is on the page */
+    place() {
       const box = stage.getBoundingClientRect();
       top = box.top + scrollY;
       height = box.height;
+    },
+    resize() {
+      this.place();
       this.w = Math.round(Math.min(innerWidth * 0.74, height * 1.02, 720));
       // 8:5, or upright on phones, where the words need the height
       this.h = Math.round(innerWidth > 720 ? this.w * 0.625 : Math.min(this.w * 1.3, height * 0.75));

@@ -12,7 +12,7 @@
   const ripples = [];
   const pointer = { x: -99, y: -99, heat: 0 };
   const reveal = { r: 0, x: W / 2, y: H / 2, on: false };
-  let cell = 8, left = 0, top = 0;
+  let cell = 8, left = 0, top = 0, wide = 0, tall = 0;
 
   const light = (chars, color, x, y, amount, hue) => {
     if (x < 0 || y < 0 || x >= W || y >= H || amount <= 0) return;
@@ -28,8 +28,13 @@
     meta: edgeOrbit.meta,
     default() {
       const base = edgeOrbit.default();
-      let last = 0;
+      let last = 0, count = 0, shown = "";
       return (t, env) => {
+        // while the sky is mostly covered it moves at a third of the pace, unless someone is playing with it
+        if (Sky.slow && shown && ++count % 3 && !ripples.length && pointer.heat < 0.3 && reveal.r >= 240) return shown;
+        return (shown = paint(t, env));
+      };
+      function paint(t, env) {
         const text = base(t, env);
         const dt = Math.max(0, t - last);
         last = t;
@@ -90,12 +95,13 @@
             }
         }
         return chars.join("");
-      };
+      }
     },
   };
 
   const Sky = (window.Sky = {
     still: false,
+    slow: false,
     quiet: [], // boxes of words to keep the sky calm behind
     start() {
       this.resize();
@@ -103,7 +109,10 @@
     },
     resize() {
       // Always covers the window, with a quarter spare below to sink through while scrolling.
-      const w = Math.ceil(Math.max(innerWidth * 1.04, innerHeight * 2 * 1.25));
+      // Sized for the tallest the window has been at this width, so a phone's address bar can't make it jump.
+      tall = innerWidth === wide ? Math.max(tall, innerHeight) : innerHeight;
+      wide = innerWidth;
+      const w = Math.ceil(Math.max(innerWidth * 1.04, tall * 2 * 1.25));
       if (canvas.style.width !== w + "px") canvas.style.width = w + "px";
       cell = w / W;
       // keep the sunrise, near the piece's right end, inside the window

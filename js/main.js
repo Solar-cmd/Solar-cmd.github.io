@@ -11,21 +11,36 @@
   const wordsIn = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
   const title = document.querySelector(".work h2");
 
-  let vh = innerHeight, workTop = 0, at = scrollY, last = performance.now(), width = 0, height = 0, words = [];
+  let vh = innerHeight, workTop = 0, at = scrollY, last = performance.now(), width = 0, height = 0, dots = 0, words = [], seen = 0, drawn = "";
 
   const resize = () => {
-    // phones resize the window whenever the address bar moves; only a real change is worth a new layout
-    if (innerWidth === width && Math.abs(innerHeight - height) < 120) return;
+    // A phone's address bar changes only the window's height, not the layout, which is in svh. Then only the canvases follow.
+    if (innerWidth === width && hero.clientHeight === vh && devicePixelRatio === dots) {
+      if (innerHeight !== height) { Glyphs.fit(); Sky.resize(); }
+      height = innerHeight;
+      drawn = "";
+      return;
+    }
+    const was = width && { vh, workTop, y: seen };
     width = innerWidth;
     height = innerHeight;
+    dots = devicePixelRatio;
     vh = hero.clientHeight;
     workTop = work.getBoundingClientRect().top + scrollY;
+    // the scroll distances grow and shrink with the window, so stay at the same moment of the page
+    if (was && was.y > 0) {
+      at = was.y >= was.workTop ? workTop + was.y - was.workTop : (was.y / was.workTop) * workTop;
+      scrollTo({ top: at, behavior: "instant" });
+    }
     Sky.resize();
     Carousel.resize();
     Glyphs.resize();
     UI.resize();
-    words = [...hero.querySelectorAll("[data-glyphs]")].map(wordsIn);
+    // measured as they sit at the top of the page, whatever is scrolled to now
+    const down = hero.getBoundingClientRect().top;
+    words = [...hero.querySelectorAll("[data-glyphs]")].map((el) => { const r = wordsIn(el); return new DOMRect(r.x, r.y - down, r.width, r.height); });
     words.push(document.querySelector(".nav nav").getBoundingClientRect());
+    drawn = "";
   };
   const setStill = () => {
     const still = quiet.matches;
@@ -33,7 +48,7 @@
     UI.setStill(still);
     width = 0;
     resize();
-    if (still) { boot.textContent = ""; loading = false; Glyphs.finish(); Sky.openNow(); root.classList.add("ready"); }
+    if (still) arrive();
   };
 
   /* ---------- load-in: the log in boot.js, whose characters then become the name ---------- */
@@ -58,6 +73,14 @@
   };
   const skip = () => {
     if (loading) launch();
+  };
+  // arriving further down the page, by a link or a reload, there is no name to build
+  const arrive = () => {
+    loading = false;
+    boot.textContent = "";
+    Glyphs.finish();
+    Sky.openNow();
+    root.classList.add("ready");
   };
 
   /* ---------- pointer ---------- */
@@ -114,30 +137,38 @@
   addEventListener("touchmove", skip, { passive: true });
   addEventListener("keydown", (e) => {
     if (loading) return skip();
-    // type a letter and its copies in the name jump
-    if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || !inHero()) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || Glyphs.still) return;
+    // on the sphere, typing spells
+    if (Glyphs.phase === "sphere") { if (Glyphs.type(e.key)) e.preventDefault(); return; }
+    // on the name, a letter's copies jump
+    if (e.key.length !== 1 || !inHero()) return;
     Glyphs.kick(e.key.toLowerCase());
   });
 
   /* ---------- the loop ---------- */
   const loop = (now) => {
     requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); // the first frame can be stamped before the script ran
     last = now;
+    const y = seen = scrollY;
+    if (loading && y > vh * 0.3) arrive();
     if (loading) loadIn(dt);
+    UI.update(dt); // it measures, so it goes before anything moves
 
     // the timeline trails the scroll a little, so a wheel's steps don't show
-    const y = scrollY;
     at = Glyphs.still || Math.abs(y - at) > vh * 4 ? y : at + (y - at) * (1 - Math.exp(-dt * 11));
     const p1 = clamp((at / vh - 0.04) / 1.05), p2 = clamp((at / vh - 2.15) / 1.0);
 
     Sky.scroll(clamp(at / (workTop + 1)), 1 - 0.6 * clamp((at - workTop + vh * 0.7) / (vh * 0.7)));
-    Sky.quiet = p1 < 0.15 ? words : p2 < 0.04 ? [hint.getBoundingClientRect()] : y > workTop - vh ? [wordsIn(title), ...calm.map((el) => el.getBoundingClientRect())] : [];
+    Sky.quiet = p1 < 0.15 ? words : p2 < 0.04 ? [hint.getBoundingClientRect(), Glyphs.word].filter(Boolean) : y > workTop - vh ? [wordsIn(title), ...calm.map((el) => el.getBoundingClientRect())] : [];
     Sky.disc = Glyphs.disc;
+    Sky.slow = y > workTop - vh * 0.1 && Math.abs(y - at) < 1;
     const visible = Carousel.update(dt);
     Projects.update(dt, Carousel.front, visible && p2 > 0.9 && Carousel.cy < vh, Glyphs.still);
-    Glyphs.draw(dt, p1, p2, visible);
-    UI.update(dt);
+    // a still page is drawn again only when something about it is different
+    const state = Glyphs.still ? [y, Carousel.rot, mouse.x, mouse.y, mouse.on].join() : "";
+    if (!state || state !== drawn) Glyphs.draw(dt, p1, p2, visible);
+    drawn = state;
 
     root.classList.toggle("below", y > workTop - 40);
     name.classList.toggle("on", y > vh * (Glyphs.still ? 0.7 : 0.45));
@@ -149,9 +180,9 @@
   setStill();
   Sky.quiet = words; // with motion off the sky is drawn once, so this has to be known first
   Sky.start();
-  if (scrollY > vh * 0.3 && loading) { loading = false; Glyphs.finish(); Sky.openNow(); root.classList.add("ready"); }
+  if (loading && (scrollY > vh * 0.3 || document.getElementById(location.hash.slice(1))?.closest(".work, .footer"))) arrive();
   quiet.addEventListener("change", setStill);
   addEventListener("resize", resize);
-  new ResizeObserver(() => { workTop = work.getBoundingClientRect().top + scrollY; }).observe(document.body);
+  new ResizeObserver(() => { workTop = work.getBoundingClientRect().top + scrollY; Carousel.place(); }).observe(document.body);
   requestAnimationFrame(loop);
 })();

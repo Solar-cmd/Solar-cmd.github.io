@@ -23,7 +23,9 @@
   };
 
   let vw = 0, vh = 0, dpr = 1;
-  let parts = [], hero = [], frames = [];
+  let parts = [], hero = [], frames = [], line = [];
+  // Slower devices get fewer letters on the far side of the sphere, then a coarser canvas.
+  let quality = 1, sharp = 2, pace = 1 / 60, paced = 0, blank = false;
 
   /* ---------- drawing: each character and colour is painted once, then copied ---------- */
   const makeAtlas = (px) => {
@@ -54,7 +56,7 @@
   };
   let big, small;
   const put = (ch, ink, x, y, size, alpha, squeeze = 1) => {
-    if (alpha < 0.02 || ch === " " || y < -30 || y > vh + 30 || x < -30 || x > vw + 30) return;
+    if (alpha < 0.02 || ch === " " || y < -30 || y > innerHeight + 30 || x < -30 || x > vw + 30) return;
     const atlas = size > small.px * 1.15 ? big : small;
     const s = atlas.find(ch, ink), k = size / atlas.px;
     const w = atlas.w * k * squeeze, h = atlas.h * k;
@@ -63,6 +65,25 @@
   };
 
   /* ---------- layouts ---------- */
+  /* One of ascii.rest's block letters as cells, filled with its own letter. Null if the font hasn't got it. */
+  const letters = new Map();
+  const blockLetter = (letter, font) => {
+    const key = font + letter;
+    if (letters.has(key)) return letters.get(key);
+    let block = null;
+    try {
+      const b = banner(letter, { font, effect: "still" }), cells = [];
+      b.default()(0).split("\n").forEach((row, y) => [...row].forEach((c, x) => {
+        if (c === " ") return;
+        const fill = c === "▓" || c === "█";
+        cells.push({ x, y, ch: fill ? letter.toLowerCase() : c, ink: fill ? INK.ice : INK.deep });
+      }));
+      block = { cells, cols: b.meta.cols, rows: b.meta.rows };
+    } catch { /* not in the font */ }
+    letters.set(key, block);
+    return block;
+  };
+
   /* The name in ascii.rest's block letters, each one filled with its own letter. */
   const layName = (h1) => {
     const list = [];
@@ -71,17 +92,11 @@
       const cells = [];
       let x = 0, rows = 0;
       for (const letter of word) {
-        let b;
-        try { b = banner(letter, { font: narrow ? "slim" : "bold", effect: "still" }); } catch { continue; }
-        b.default()(0).split("\n").forEach((row, y) => {
-          [...row].forEach((c, i) => {
-            if (c === " ") return;
-            const fill = c === "▓" || c === "█";
-            cells.push({ x: x + i, y, ch: fill ? letter.toLowerCase() : c, ink: fill ? INK.ice : INK.deep });
-          });
-        });
-        x += b.meta.cols + 1;
-        rows = b.meta.rows;
+        const b = blockLetter(letter, narrow ? "slim" : "bold");
+        if (!b) continue;
+        for (const c of b.cells) cells.push({ ...c, x: x + c.x });
+        x += b.cols + 1;
+        rows = b.rows;
       }
       return { cells, cols: x - 1, rows };
     });
@@ -142,6 +157,27 @@
     return list;
   };
 
+  /* A typed word, big across the middle of the window. */
+  const layWord = () => {
+    const font = vw >= 900 && word.length <= 8 ? "bold" : "slim", cells = [];
+    let cols = 0, rows = 1;
+    for (const letter of word) {
+      const b = letter === " " ? { cells: [], cols: 4, rows: 1 } : blockLetter(letter, font);
+      for (const c of b.cells) cells.push({ ...c, x: cols + c.x });
+      cols += b.cols + 1;
+      rows = Math.max(rows, b.rows);
+    }
+    const cw = Math.min((vw * 0.86) / Math.max(1, cols), (vh * 0.4) / (rows * 1.9), 14), ch = cw * 1.9;
+    const x0 = vw / 2 - ((cols - 1) * cw) / 2, y0 = vh / 2 - (rows * ch) / 2;
+    for (const p of parts) p.w = null;
+    cells.slice(0, parts.length).forEach((c, i) => {
+      const p = parts[line[i]];
+      p.w = p.wc = { x: x0 + (c.x + 0.5) * cw, y: y0 + (c.y + 0.5) * ch, ch: c.ch, ink: c.ink, size: cw / 0.602 };
+      if (p.wk < 0.02) { p.wx = p.w.x; p.wy = p.w.y; }
+    });
+    Glyphs.word = cells.length ? { left: x0, right: x0 + cols * cw, top: y0, bottom: y0 + rows * ch } : null;
+  };
+
   /* ---------- the cast ---------- */
   const cast = () => {
     const rnd = random(11);
@@ -171,15 +207,19 @@
         d2: clamp((1 + y) / 2) * 0.55 + rnd() * 0.45,
         a1: rnd() * TAU, a2: rnd() * TAU, seed: rnd(),
         ox: 0, oy: 0, vx: 0, vy: 0, heat: 0,
+        w: null, wc: null, wk: 0, wx: 0, wy: 0,
         boot: was ? was.boot : null,
       };
     });
+    line = deal;
+    if (word) layWord();
   };
 
   /* ---------- state the rest of the page can push on ---------- */
   const mouse = { x: -999, y: -999, on: false, held: 0 };
   const spin = { yaw: 0, pitch: 0.35, vy: 0.35, vp: 0 };
   let intro = 0, introAt = 0, pulse = 0, clock = 0;
+  let word = "", typedAt = 0, spell = 0;
   const wave = { i: -1, at: 0 };
   const p3 = { x: 0, y: 0, z: 0, k: 1, turn: 1 };
 
@@ -199,16 +239,15 @@
   };
 
   const Glyphs = (window.Glyphs = {
-    still: false, mouse, spin,
+    still: false, mouse, spin, word: null,
     counts: { name: 0, sphere: 0 },
     get phase() { return this._phase; },
 
     resize() {
       vw = innerWidth;
       vh = document.querySelector(".hero").clientHeight;
-      dpr = Math.min(2, devicePixelRatio || 1);
-      canvas.width = Math.round(innerWidth * dpr);
-      canvas.height = Math.round(innerHeight * dpr);
+      dpr = Math.min(sharp, devicePixelRatio || 1);
+      this.fit();
       const section = document.querySelector(".hero");
       const name = layName(section.querySelector("h1"));
       const box = section.getBoundingClientRect();
@@ -218,6 +257,27 @@
       big = makeAtlas(Math.max(20, name.length ? name[0].size : 20));
       cast();
       this.counts = { name: name.length, sphere: parts.length };
+    },
+
+    /* The canvas always matches the window exactly, so what is drawn stays on top of what it frames. */
+    fit() {
+      canvas.width = Math.round(innerWidth * dpr);
+      canvas.height = Math.round(innerHeight * dpr);
+      canvas.style.width = innerWidth + "px";
+      canvas.style.height = innerHeight + "px";
+      blank = false;
+    },
+
+    /* Typing while the sphere is up: its letters spell the word. True if the key was used. */
+    type(key) {
+      const had = word;
+      if (key === "Escape") word = "";
+      else if (key === "Backspace") word = word.slice(0, -1);
+      else if (key.length !== 1 || (key === " " ? !word : !blockLetter(key, "bold") || !blockLetter(key, "slim"))) return false;
+      else if (word.length < 12) word += key;
+      typedAt = clock;
+      if (word !== had) layWord();
+      return !!(word || had);
     },
 
     /* The characters of the boot log, wherever they are on screen, become the hero. */
@@ -250,9 +310,12 @@
     /* p1: hero to sphere, p2: sphere to frames, both 0 to 1 */
     draw(dt, p1, p2, framesVisible) {
       clock += dt;
+      const nothing = introAt === 0 || (p2 === 1 && !framesVisible);
+      if (nothing && blank) return;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (introAt === 0) return;
+      blank = nothing;
+      if (nothing) return;
       if (introAt === 1) { intro = Math.min(1, intro + dt / 1.7); if (intro === 1) introAt = 2; }
 
       const q = framesVisible ? quads() : [];
@@ -264,6 +327,17 @@
       if (this.still) return this.drawStill(q);
 
       this._phase = p2 > 0.05 ? "frames" : p1 > 0.85 ? "sphere" : "hero";
+      if (word && (this._phase !== "sphere" || clock - typedAt > 5)) { word = ""; layWord(); }
+      spell += ((word ? 1 : 0) - spell) * (1 - Math.exp(-dt * 6));
+
+      // when frames keep coming late, ease off
+      pace += (dt - pace) * 0.04;
+      if ((paced += dt) > 1.2) {
+        paced = 0;
+        if (pace > 1 / 40 && quality > 0.3) quality -= 0.2;
+        else if (pace > 1 / 26 && sharp > 1 && dpr > 1 && !word) { sharp = 1; this.resize(); }
+      }
+
       // the sphere turns by itself, and keeps whatever flick it was given
       if (!spin.drag) {
         spin.vy += (0.35 - spin.vy) * (1 - Math.exp(-dt * 0.9));
@@ -309,8 +383,22 @@
           const edge = z2 < 0.45 && lit > 0.42;
           if (e > 0.5) ink = z2 < -0.15 ? (lit > 0.3 ? INK.deep : INK.line) : edge ? INK.sun : lit > 0.78 ? INK.gold : lit > 0.35 ? INK.ice : lit > -0.1 ? INK.mid : INK.deep;
           alpha = mix(alpha, z2 < 0 ? 0.5 + 0.35 * (1 + z2) : 1, e);
+          if (z2 < 0 && quality < 1) alpha *= 1 - e * clamp((p.seed - quality) * 8);
           if (k1 > 0.12 && k1 < 0.8) ch = (Math.floor(clock * 14 + p.seed * 53) & 3) === 0 ? NOISE[Math.floor(clock * 14 + p.seed * 97) % NOISE.length] : p.ch;
         }
+
+        // or a typed word, with the rest of the sphere dimmed behind it
+        if (p.w || p.wk > 0.01) {
+          p.wk += ((p.w ? 1 : 0) - p.wk) * (1 - Math.exp(-dt * (4 + p.seed * 6)));
+          const c = p.wc, e = ease(p.wk), pull = 1 - Math.exp(-dt * 10), lift = Math.sin(p.wk * Math.PI);
+          p.wx += (c.x - p.wx) * pull;
+          p.wy += (c.y - p.wy) * pull;
+          x = mix(x, p.wx, e) + Math.cos(p.a2) * lift * 40;
+          y = mix(y, p.wy, e) + Math.sin(p.a2) * lift * 40;
+          size = mix(size, c.size, e);
+          alpha = mix(alpha, 1, e);
+          if (p.wk > 0.4) { ch = c.ch; ink = p.wk < 0.9 ? INK.sun : c.ink; }
+        } else if (spell > 0.01) alpha *= 1 - 0.8 * spell;
 
         // 3. the frames
         const k2 = clamp(p2 * 1.7 - p.d2 * 0.7);

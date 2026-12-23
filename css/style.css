@@ -13,6 +13,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html {
   background: var(--ground);
@@ -36,7 +37,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- drawing layers ---------- */
 #sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
 #sky canvas { position: absolute; top: 0; left: 0; will-change: transform; }
-#glyphs { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+#glyphs { position: fixed; top: 0; left: 0; z-index: 3; pointer-events: none; }
 #boot {
   position: fixed; z-index: 4; left: var(--edge); top: 50%; transform: translateY(-50%);
   font-size: min(15px, calc((100vw - 2 * var(--edge)) / 44 / .602));
@@ -71,8 +72,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .lede { margin-top: 32px; font-size: 20px; line-height: 28px; color: var(--ice); text-wrap: pretty; }
 .cue, .hint { position: absolute; bottom: 32px; left: var(--edge); }
 .cue { color: var(--dim); }
-.hint { left: 50%; transform: translateX(-50%); opacity: 0; color: var(--mid); transition: opacity .3s var(--ease); }
+.hint { left: 50%; transform: translateX(-50%); white-space: nowrap; opacity: 0; color: var(--mid); transition: opacity .3s var(--ease); }
 .hint.on { opacity: 1; }
+@media (hover: none) { .hint-keys { display: none; } }
 /* With script on, these are drawn as loose characters on #glyphs; the text stays for readers and search. */
 .js .hero h1, .js [data-glyphs] { color: transparent; user-select: none; }
 .hero.grab { cursor: grab; }
@@ -117,6 +119,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .footer-keys { display: flex; justify-content: flex-end; margin: 8px -12px 0 0; }
 .footer-end { margin-top: 64px; color: var(--dim); }
 .footer-end .key { margin-right: -12px; }
+
+/* ---------- the 404 page ---------- */
+.lost { position: relative; min-height: 100vh; min-height: 100svh; padding: 120px var(--edge) 32px; }
+.lost h1 { color: var(--ice); font-size: 64px; line-height: 1.1; }
+.lost h1.drawn { color: transparent; user-select: none; }
+.lost p { margin-top: 32px; font-size: 20px; line-height: 28px; color: var(--ice); }
+.lost nav { position: relative; z-index: 4; display: flex; margin: 16px 0 0 -12px; }
+.lost .key :is(.l, .r) { transition: transform .2s var(--ease); }
+.lost .key:is(:hover, :focus-visible) .l { transform: translateX(-6px); }
+.lost .key:is(:hover, :focus-visible) .r { transform: translateX(6px); }
+.lost .key:active :is(.l, .r) { transform: none; }
 
 @media (max-width: 1080px) {
   :root { --edge: 32px; }
