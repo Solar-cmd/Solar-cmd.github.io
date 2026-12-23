@@ -1,5 +1,6 @@
 /* The drawing in each slot, picked by its data-art. Each one is a small scene of what the
-   project does, on a grid 32 wide and 7 high. It plays when its slot comes to the front. */
+   project does, on a grid 32 wide and 7 high. It plays when its slot comes to the front.
+   Tapping it swaps the drawing for the working demo of the same name in demos.js. */
 (() => {
   const W = 32, H = 7;
   const NOISE = "#%&$@*+=/<>?{}";
@@ -91,41 +92,95 @@
   };
 
   const slots = Carousel.slots.map((slot) => {
-    const scene = scenes[slot.dataset.art], box = slot.querySelector(".art"), kind = slot.querySelector(".kind"), link = slot.querySelector("a");
+    const scene = scenes[slot.dataset.art], box = slot.querySelector(".art"), key = slot.querySelector(".try"), about = slot.querySelector(".about");
     if (!scene || !box) return null;
     const pre = document.createElement("pre");
     box.append(pre);
-    const s = { seconds: scene[0], was: "", show(t) {
+    const s = { art: slot.dataset.art, slot, box, pre, key, about, words: about?.innerHTML, seconds: scene[0], was: "", show(t) {
       const rows = scene[1](t).flat();
       while (rows.length < H) rows.push("");
       const html = rows.join("\n");
       if (html !== s.was) pre.innerHTML = s.was = html;
     } };
     s.show(99);
-    // point at a project and its language turns into what a click does
-    if (kind && link) {
-      const language = kind.textContent;
-      const say = (text) => UI.retype(kind, text, 260);
-      link.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") say("Open repo"); });
-      link.addEventListener("pointerleave", () => say(language));
-      link.addEventListener("focus", () => { if (link.matches(":focus-visible")) say("Open repo"); });
-      link.addEventListener("blur", () => say(language));
-    }
+    key?.addEventListener("click", (e) => (live === s ? close(true) : open(s, e.detail === 0)));
+    box.addEventListener("click", () => { if (live !== s) open(s); });
     return s;
   });
+
+  /* ---------- the working demos ---------- */
+  let live = null;
+  const open = async (s, byKey = false) => {
+    close();
+    live = s;
+    Carousel.live = true;
+    s.show(99);
+    UI.relabel(s.key, "Close");
+    s.about.setAttribute("aria-live", "polite");
+    try { await UI.load("js/demos.js"); }
+    catch {
+      if (live === s) { close(); s.about.textContent = "The demo didn't load. Check your connection and try again"; }
+      return;
+    }
+    if (live !== s) return;
+    const el = document.createElement("div");
+    el.className = "demo";
+    s.pre.hidden = true;
+    s.box.removeAttribute("aria-hidden");
+    s.box.append(el);
+    s.slot.classList.add("live");
+    let run = null;
+    s.stop = Demos.start(s.art, el, {
+      still: UI.still,
+      /* the line under the name. Words in <b> can be tapped, when the demo has asked for samples() */
+      say: (html) => { s.about.innerHTML = html; },
+      samples: (act) => {
+        run = act;
+        s.about.querySelectorAll("b").forEach((b) => {
+          const key = document.createElement("button");
+          key.type = "button";
+          key.className = "tap ice";
+          key.textContent = b.textContent;
+          key.addEventListener("click", () => run(key.textContent));
+          b.replaceWith(key);
+        });
+      },
+      // on a phone this would throw the keyboard up over the demo, so there it waits to be tapped
+      focus: (input, all) => { if (byKey || matchMedia("(hover: hover)").matches) { input.focus({ preventScroll: true }); if (all) input.select(); } },
+    });
+  };
+  const close = (refocus = false) => {
+    const s = live;
+    if (!s) return;
+    live = null;
+    Carousel.live = false;
+    s.stop?.();
+    s.stop = null;
+    s.box.querySelector(".demo")?.remove();
+    s.pre.hidden = false;
+    s.box.setAttribute("aria-hidden", "true");
+    s.slot.classList.remove("live");
+    s.about.innerHTML = s.words;
+    s.about.classList.remove("sun");
+    s.about.removeAttribute("aria-live");
+    UI.relabel(s.key, "Try it");
+    if (refocus) s.key.focus({ preventScroll: true });
+  };
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && live) close(true); });
 
   let front = -1, at = 0;
   window.Projects = {
     /* ready: the ring is built and on screen */
     update(dt, i, ready, still) {
       if (i !== front) {
+        if (live && live !== slots[i]) close();
         slots[front]?.show(99);
         front = i;
         at = 0;
         if (!still) slots[i]?.show(0);
       }
       const s = slots[i];
-      if (!s || at > s.seconds) return;
+      if (!s || s === live || at > s.seconds) return;
       if (still) at = 99;
       else if (ready) at += dt;
       s.show(at > s.seconds ? 99 : at);

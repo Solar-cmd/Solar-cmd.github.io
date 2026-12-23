@@ -29,12 +29,22 @@
 
   UI.retype = retype;
 
+  /* Fetch a script the first time it is wanted. */
+  const fetched = {};
+  UI.load = (src) => (fetched[src] ??= new Promise((done, fail) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = done;
+    s.onerror = () => { delete fetched[src]; s.remove(); fail(new Error("Could not load " + src)); };
+    document.head.append(s);
+  }));
+
   /* ---------- keys ---------- */
   const keys = $$(".key").map((el) => {
     const label = el.textContent.trim();
     if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", label);
     el.innerHTML = '<span class="l" aria-hidden="true">[</span><span class="t" aria-hidden="true"></span><span class="r" aria-hidden="true">]</span>';
-    const key = { el, label, l: $(".l", el), t: $(".t", el), r: $(".r", el), gap: 0, vel: 0, down: false };
+    const key = { el, label, slot: el.closest(".slot"), l: $(".l", el), t: $(".t", el), r: $(".r", el), gap: 0, vel: 0, down: false };
     key.t.textContent = label;
     el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") retype(key.t, key.label, 260); });
     el.addEventListener("pointerdown", () => { key.down = true; });
@@ -151,6 +161,7 @@
     drawString(dt);
     if (UI.still) return;
     for (const k of keys) {
+      if (k.slot?.inert) continue;
       const box = k.el.getBoundingClientRect();
       if (box.bottom < 0 || box.top > innerHeight) continue;
       const dx = Math.max(box.left - mouse.x, 0, mouse.x - box.right), dy = Math.max(box.top - mouse.y, 0, mouse.y - box.bottom);

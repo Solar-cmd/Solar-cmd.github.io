@@ -33,7 +33,7 @@
         <h1>Aspen Wang</h1>
         <p class="lede" data-glyphs="ice">I'm interested in ML, CLI tools, Android, Linux and agentic systems.</p>
         <p class="cue" data-glyphs="dim">Scroll to take it apart</p>
-        <p class="hint">Drag to spin<span class="hint-keys">, type to spell</span></p>
+        <p class="hint">Drag to spin, tap to flex<span class="hint-keys">, type to spell</span></p>
       </section>
     </div>
 
@@ -42,48 +42,66 @@
 
       <div class="stage" role="group" aria-roledescription="carousel" aria-label="Projects" tabindex="0">
         <div class="ring">
-          <!-- One slot per project. data-art picks its drawing in js/projects.js. Add or remove slots freely. -->
-          <article class="slot" data-art="pill">
-            <a class="project" href="https://github.com/Solar-cmd/pill-mac">
-              <div class="art" aria-hidden="true"></div>
-              <div class="project-head"><h3>pill-mac</h3><span class="kind">Swift</span></div>
-              <p>Double-tap Shift on a Mac to ask Claude a quick question</p>
-            </a>
-          </article>
+          <!-- One slot per project. data-art picks its drawing in js/projects.js and its demo in js/demos.js. Add or remove slots freely. -->
           <article class="slot" data-art="compress">
-            <a class="project" href="https://github.com/Solar-cmd/neural-arithmetic-compression">
+            <div class="project">
               <div class="art" aria-hidden="true"></div>
-              <div class="project-head"><h3>neural-arithmetic-compression</h3><span class="kind">Python</span></div>
-              <p>Lossless text compression that uses DistilGPT2 to predict each token</p>
-            </a>
+              <div class="project-head">
+                <h3>neural-arithmetic-compression</h3>
+                <div class="project-keys"><button class="key try" type="button">Try it</button><a class="key" href="https://github.com/Solar-cmd/neural-arithmetic-compression">Repo</a></div>
+              </div>
+              <p class="about"><span class="kind">Python</span> Lossless text compression that uses DistilGPT2 to predict each token</p>
+            </div>
+          </article>
+          <article class="slot" data-art="pill">
+            <div class="project">
+              <div class="art" aria-hidden="true"></div>
+              <div class="project-head">
+                <h3>pill-mac</h3>
+                <div class="project-keys"><button class="key try" type="button">Try it</button><a class="key" href="https://github.com/Solar-cmd/pill-mac">Repo</a></div>
+              </div>
+              <p class="about"><span class="kind">Swift</span> Double-tap Shift on a Mac to ask Claude a quick question</p>
+            </div>
           </article>
           <article class="slot" data-art="touchbar">
-            <a class="project" href="https://github.com/Solar-cmd/touchbar">
+            <div class="project">
               <div class="art" aria-hidden="true"></div>
-              <div class="project-head"><h3>touchbar</h3><span class="kind">Rust</span></div>
-              <p>Function keys, brightness and volume for the MacBook Pro Touch Bar</p>
-            </a>
+              <div class="project-head">
+                <h3>touchbar</h3>
+                <div class="project-keys"><button class="key try" type="button">Try it</button><a class="key" href="https://github.com/Solar-cmd/touchbar">Repo</a></div>
+              </div>
+              <p class="about"><span class="kind">Rust</span> Function keys, brightness and volume for the MacBook Pro Touch Bar</p>
+            </div>
           </article>
           <article class="slot" data-art="vault">
-            <a class="project" href="https://github.com/Solar-cmd/VaultFS">
+            <div class="project">
               <div class="art" aria-hidden="true"></div>
-              <div class="project-head"><h3>VaultFS</h3><span class="kind">HTML</span></div>
-              <p>An encrypted file manager with a terminal, in one HTML file</p>
-            </a>
+              <div class="project-head">
+                <h3>VaultFS</h3>
+                <div class="project-keys"><button class="key try" type="button">Try it</button><a class="key" href="https://github.com/Solar-cmd/VaultFS">Repo</a></div>
+              </div>
+              <p class="about"><span class="kind">HTML</span> An encrypted file manager with a terminal, in one HTML file</p>
+            </div>
           </article>
           <article class="slot" data-art="phone">
-            <a class="project" href="https://github.com/Solar-cmd/oneplus7pro-coloros15-port">
+            <div class="project">
               <div class="art" aria-hidden="true"></div>
-              <div class="project-head"><h3>oneplus7pro-coloros15-port</h3><span class="kind">Shell</span></div>
-              <p>Scripts, fixes and docs for porting ColorOS 15 to the OnePlus 7 Pro</p>
-            </a>
+              <div class="project-head">
+                <h3>oneplus7pro-coloros15-port</h3>
+                <div class="project-keys"><button class="key try" type="button">Try it</button><a class="key" href="https://github.com/Solar-cmd/oneplus7pro-coloros15-port">Repo</a></div>
+              </div>
+              <p class="about"><span class="kind">Shell</span> Scripts, fixes and docs for porting ColorOS 15 to the OnePlus 7 Pro</p>
+            </div>
           </article>
           <article class="slot" data-art="translate">
-            <a class="project" href="https://github.com/Solar-cmd/shark-english-rebuild">
+            <div class="project">
               <div class="art" aria-hidden="true"></div>
-              <div class="project-head"><h3>shark-english-rebuild</h3><span class="kind">Python</span></div>
-              <p>Unofficial English rebuild of Shark 2.6.26, an Android root app</p>
-            </a>
+              <div class="project-head">
+                <h3>shark-english-rebuild</h3>
+                <div class="project-keys"><button class="key try" type="button">Try it</button><a class="key" href="https://github.com/Solar-cmd/shark-english-rebuild">Repo</a></div>
+              </div>
+              <p class="about"><span class="kind">Python</span> Unofficial English rebuild of Shark 2.6.26, an Android root app</p>
+            </div>
           </article>
         </div>
       </div>

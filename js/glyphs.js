@@ -159,6 +159,8 @@
 
   /* A typed word, big across the middle of the window. */
   const layWord = () => {
+    const art = window.Logos?.find(word);
+    if (art) return layCells(art.cells.map((c) => ({ ...c, ink: inkOf(c.color) })), art.cols, art.rows, Math.min((vw * 0.86) / art.cols, (vh * 0.68) / (art.rows * 1.9)));
     const font = vw >= 900 && word.length <= 8 ? "bold" : "slim", cells = [];
     let cols = 0, rows = 1;
     for (const letter of word) {
@@ -167,7 +169,11 @@
       cols += b.cols + 1;
       rows = Math.max(rows, b.rows);
     }
-    const cw = Math.min((vw * 0.86) / Math.max(1, cols), (vh * 0.4) / (rows * 1.9), 14), ch = cw * 1.9;
+    layCells(cells, cols, rows, Math.min((vw * 0.86) / Math.max(1, cols), (vh * 0.4) / (rows * 1.9), 14));
+  };
+  const inkOf = (color) => { const i = COLORS.indexOf(color); return i < 0 ? COLORS.push(color) - 1 : i; };
+  const layCells = (cells, cols, rows, cw) => {
+    const ch = cw * 1.9;
     const x0 = vw / 2 - ((cols - 1) * cw) / 2, y0 = vh / 2 - (rows * ch) / 2;
     for (const p of parts) p.w = null;
     cells.slice(0, parts.length).forEach((c, i) => {
@@ -220,6 +226,7 @@
   const spin = { yaw: 0, pitch: 0.35, vy: 0.35, vp: 0 };
   let intro = 0, introAt = 0, pulse = 0, clock = 0;
   let word = "", typedAt = 0, spell = 0;
+  let turn = { cy: 1, sy: 0, cp: 1, sp: 0 }, dents = []; // where the sphere has been pressed, and how long ago
   const wave = { i: -1, at: 0 };
   const p3 = { x: 0, y: 0, z: 0, k: 1, turn: 1 };
 
@@ -274,7 +281,11 @@
       if (key === "Escape") word = "";
       else if (key === "Backspace") word = word.slice(0, -1);
       else if (key.length !== 1 || (key === " " ? !word : !blockLetter(key, "bold") || !blockLetter(key, "slim"))) return false;
-      else if (word.length < 12) word += key;
+      else if (word.length < 12) {
+        word += key;
+        // some words have a picture
+        if (!window.Logos) UI.load("vendor/ascii-logos.js").then(() => UI.load("js/logos.js")).then(() => { if (word) layWord(); }, () => {});
+      }
       typedAt = clock;
       if (word !== had) layWord();
       return !!(word || had);
@@ -307,6 +318,28 @@
       }
     },
 
+    /* Press the sphere and it dents there; let go and it springs back, with a ripple running round it. */
+    press(x, y) {
+      const { x: X, y: Y, r } = this.disc, { cy, sy, cp, sp } = turn;
+      let nx = (x - X) / r, ny = (y - Y) / r;
+      const d = Math.hypot(nx, ny);
+      if (d > 1.3) return;
+      if (d > 1) { nx /= d; ny /= d; }
+      // from the screen to the spot on the sphere, so the dent turns with it
+      const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), z1 = nz * cp - ny * sp;
+      dents.push({ x: nx * cy - z1 * sy, y: ny * cp + nz * sp, z: nx * sy + z1 * cy, held: true, deep: 0, sway: 0, t: 0 });
+      if (dents.length > 4) dents.shift();
+      for (const p of parts) { const near = Math.hypot(p.px - x, p.py - y) / (r * 0.45); if (near < 1) p.heat = Math.max(p.heat, 1 - near); }
+    },
+    release() { for (const d of dents) d.held = false; },
+    /* Moving over it rubs it round. */
+    rub(x, y, dx, dy) {
+      const { x: X, y: Y, r } = this.disc;
+      if (Math.hypot(x - X, y - Y) > r) return;
+      spin.vy = clamp(spin.vy + dx * 0.006, -5, 5);
+      spin.vp = clamp(spin.vp - dy * 0.005, -3, 3);
+    },
+
     /* p1: hero to sphere, p2: sphere to frames, both 0 to 1 */
     draw(dt, p1, p2, framesVisible) {
       clock += dt;
@@ -327,7 +360,7 @@
       if (this.still) return this.drawStill(q);
 
       this._phase = p2 > 0.05 ? "frames" : p1 > 0.85 ? "sphere" : "hero";
-      if (word && (this._phase !== "sphere" || clock - typedAt > 5)) { word = ""; layWord(); }
+      if (word && (this._phase !== "sphere" || clock - typedAt > (window.Logos?.find(word) ? 8 : 5))) { word = ""; layWord(); }
       spell += ((word ? 1 : 0) - spell) * (1 - Math.exp(-dt * 6));
 
       // when frames keep coming late, ease off
@@ -347,6 +380,14 @@
       }
       pulse *= Math.exp(-dt * 4);
       const yaw = spin.yaw + p1 * 2.4 + p2 * 3, cy = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(spin.pitch), sp = Math.sin(spin.pitch);
+      turn = { cy, sy: syw, cp, sp };
+      dents = dents.filter((d) => {
+        d.deep += ((d.held ? 1 : 0) - d.deep) * (1 - Math.exp(-dt * (d.held ? 14 : 16)));
+        if (!d.held) d.t += dt;
+        d.sway = 0.07 * d.deep + 0.15 * Math.sin(d.t * 11) * Math.exp(-d.t * 2.4); // the whole ball squashes along the press and bulges round it
+        return d.t < 2.2;
+      });
+      const wide = 1 + Math.min(0.13, spin.vy * spin.vy * 0.0011), flat = 1 / wide, round = this._phase !== "sphere"; // a fast spin flattens it
       const R = Math.min(vw * 0.4, vh * 0.36) * (1 + pulse * 0.08 + p2 * 0.5);
       const X = vw / 2, Y = vh * 0.5, F = R * 3.4;
       const dot = clamp(Math.sqrt((TAU * R * R) / (parts.length / 2)) * 0.86, 9, 19);
@@ -371,8 +412,16 @@
         const k1 = clamp(p1 * 1.65 - p.d1 * 0.65);
         if (k1 > 0) {
           const e = ease(k1);
-          const x1 = p.sx * cy + p.sz * syw, z1 = -p.sx * syw + p.sz * cy;
-          const y2 = p.sy * cp - z1 * sp, z2 = p.sy * sp + z1 * cp;
+          let out = 1;
+          for (const d of dents) {
+            const c = d.x * p.sx + d.y * p.sy + d.z * p.sz, far = Math.acos(clamp(c, -1, 1)), t = d.t - far * 0.17;
+            out += d.sway * (0.5 - 1.5 * c * c);
+            out -= 0.3 * d.deep * Math.exp(-far * far * 2.6); // the dent
+            if (t > 0) out -= Math.sin(t * 13) * Math.exp(-t * 2.7) * (0.07 + 0.2 * Math.exp(-far * far * 1.2)); // and the ripple
+          }
+          const x0 = p.sx * out * wide, y0 = p.sy * out * flat, z0 = p.sz * out * wide;
+          const x1 = x0 * cy + z0 * syw, z1 = -x0 * syw + z0 * cy;
+          const y2 = y0 * cp - z1 * sp, z2 = y0 * sp + z1 * cp;
           const k = F / (F - z2 * R);
           const lift = Math.sin(k1 * Math.PI) * (1 - e * 0.4);
           x = mix(x, X + x1 * R * k, e) + Math.cos(p.a1 + k1 * 3) * lift * 110;
@@ -436,15 +485,15 @@
 
         // the pointer: brush characters aside, or hold to gather them
         const dx = x + p.ox - mouse.x, dy = y + p.oy - mouse.y, d2 = dx * dx + dy * dy;
-        const reach = k2 > 0.5 ? 34 : hold ? 300 : 92;
+        const reach = k2 > 0.5 ? 34 : hold ? 300 : round ? 92 : 124, push = round ? 5200 : 7600;
         if (mouse.on && busy === 0 && d2 < reach * reach) {
           const d = Math.sqrt(d2) || 1, f = 1 - d / reach;
           if (hold && k2 < 0.5) {
             p.vx -= (dx / d) * f * 5200 * dt + (dy / d) * f * 2600 * dt;
             p.vy -= (dy / d) * f * 5200 * dt - (dx / d) * f * 2600 * dt;
           } else {
-            p.vx += (dx / d) * f * 5200 * dt;
-            p.vy += (dy / d) * f * 5200 * dt;
+            p.vx += (dx / d) * f * push * dt;
+            p.vy += (dy / d) * f * push * dt;
           }
           p.heat = Math.max(p.heat, f);
         }

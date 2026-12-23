@@ -22,7 +22,7 @@
 
   const Carousel = (window.Carousel = {
     slots, n, w: 460, h: 288, R: 460, rot: 0, tilt: 0, cx: 0, cy: 0,
-    hover: -1, front: 0, paused: false, still: false,
+    hover: -1, front: 0, paused: false, live: false, still: false,
 
     /* where the stage is on the page */
     place() {
@@ -60,7 +60,7 @@
         }
       } else {
         // hold on a slot, then turn to the next; wait while someone is looking at or using it
-        const busy = this.still || this.paused || this.hover >= 0 || stage.matches(":focus-visible") || ring.querySelector(":focus-visible") || this.cy > innerHeight || this.cy < 0;
+        const busy = this.still || this.paused || this.live || this.hover >= 0 || stage.matches(":focus-visible") || ring.querySelector(":focus-visible") || this.cy > innerHeight || this.cy < 0;
         held = busy ? 0 : held + dt;
         if (held >= HOLD) this.turn(1);
       }
@@ -125,9 +125,9 @@
   /* Drag and flick */
   let drag = null, moved = 0;
   stage.addEventListener("pointerdown", (e) => {
-    if (e.button) return;
-    drag = { x: e.clientX, t: performance.now(), id: e.pointerId };
     moved = 0;
+    if (e.button || e.target.closest(".demo, .key, .tap")) return; // those are for using, not for turning
+    drag = { x: e.clientX, t: performance.now(), id: e.pointerId };
     target = null;
     vel = 0;
   });
@@ -165,7 +165,7 @@
   };
   addEventListener("pointerup", drop);
   addEventListener("pointercancel", drop);
-  stage.addEventListener("click", (e) => { if (moved > 4) { e.preventDefault(); e.stopPropagation(); } }, true);
+  stage.addEventListener("click", (e) => { if (moved > 4 && e.detail) { e.preventDefault(); e.stopPropagation(); } }, true); // the click that ends a drag, not one from a key
   stage.addEventListener("dragstart", (e) => e.preventDefault());
 
   stage.addEventListener("pointermove", (e) => {
@@ -177,7 +177,7 @@
 
   stage.addEventListener("keydown", (e) => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (!by) return;
+    if (!by || e.target.closest(".demo")) return;
     e.preventDefault();
     if (e.target !== stage) stage.focus(); // the link that had focus is about to turn away
     Carousel.turn(by);

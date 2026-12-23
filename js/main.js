@@ -87,6 +87,7 @@
   const inHero = () => scrollY < workTop - vh * 0.2;
   addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
+    if (!grab && mouse.on && Glyphs.phase === "sphere" && !Glyphs.still) Glyphs.rub(e.clientX, e.clientY, e.clientX - mouse.x, e.clientY - mouse.y);
     mouse.x = UI.mouse.x = e.clientX;
     mouse.y = UI.mouse.y = e.clientY;
     mouse.on = UI.mouse.on = true;
@@ -101,6 +102,8 @@
     if (Glyphs.phase === "sphere") {
       grab = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, moved: 0 };
       Glyphs.spin.drag = true;
+      Glyphs.press(e.clientX, e.clientY);
+      if (e.pointerType === "touch") { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; } // a finger dents it too
       root.classList.add("dragging");
     } else if (e.pointerType !== "touch") mouse.held = 1;
   });
@@ -111,15 +114,19 @@
     s.pitch = clamp(s.pitch - dy, -1.4, 1.4);
     s.vy = clamp(s.vy * 0.6 + (dx / dt) * 0.4, -14, 14);
     s.vp = clamp(s.vp * 0.6 - (dy / dt) * 0.4, -8, 8);
+    if (e.pointerType === "touch") { mouse.x = e.clientX; mouse.y = e.clientY; }
     grab.moved += Math.abs(e.clientX - grab.x) + Math.abs(e.clientY - grab.y);
+    if (grab.moved > 12) Glyphs.release(); // it was a drag, not a press
     grab.x = e.clientX;
     grab.y = e.clientY;
     grab.t = t;
   });
   const release = (e) => {
     if (grab && e.pointerId === grab.id) {
+      const touch = e.pointerType === "touch";
       if (performance.now() - grab.t > 90) Glyphs.spin.vy = Glyphs.spin.vp = 0;
-      if (grab.moved < 5 && e.type === "pointerup") Glyphs.burst(e.clientX, e.clientY, 0.9);
+      Glyphs.release();
+      if (touch) mouse.on = false;
       grab = null;
       Glyphs.spin.drag = false;
       root.classList.remove("dragging");
@@ -137,8 +144,10 @@
   addEventListener("touchmove", skip, { passive: true });
   addEventListener("keydown", (e) => {
     if (loading) return skip();
+    if (e.target.closest?.("input, textarea")) return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || Glyphs.still) return;
     // on the sphere, typing spells
+    if (Glyphs.phase === "sphere" && e.key === "Enter" && e.target === document.body) { Glyphs.press(innerWidth / 2, vh / 2); Glyphs.release(); return; }
     if (Glyphs.phase === "sphere") { if (Glyphs.type(e.key)) e.preventDefault(); return; }
     // on the name, a letter's copies jump
     if (e.key.length !== 1 || !inHero()) return;

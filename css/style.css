@@ -46,7 +46,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #boot:empty { display: none; }
 
 /* ---------- keys: every link and button in the chrome ---------- */
-.key { position: relative; display: inline-flex; padding: 8px 12px; color: var(--mid); white-space: pre; user-select: none; }
+.key { position: relative; display: inline-flex; padding: 8px 12px; color: var(--mid); white-space: pre; -webkit-user-select: none; user-select: none; }
 .key .l, .key .r { color: var(--dim); }
 .key:hover, .key:focus-visible { color: var(--ice); }
 .key:hover :is(.l, .r), .key:focus-visible :is(.l, .r) { color: var(--sun); }
@@ -76,9 +76,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hint.on { opacity: 1; }
 @media (hover: none) { .hint-keys { display: none; } }
 /* With script on, these are drawn as loose characters on #glyphs; the text stays for readers and search. */
-.js .hero h1, .js [data-glyphs] { color: transparent; user-select: none; }
+.js .hero h1, .js [data-glyphs] { color: transparent; -webkit-user-select: none; user-select: none; }
 .hero.grab { cursor: grab; }
-.dragging, .dragging * { cursor: grabbing !important; user-select: none; }
+.dragging, .dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
 
 /* ---------- websites ---------- */
 .work {
@@ -89,20 +89,71 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .work h2, .footer h2 { font-size: 32px; line-height: 40px; color: var(--ice); }
 .stage {
   flex: 1; min-height: 440px; margin: 0 calc(var(--edge) * -1); position: relative;
-  perspective: 1500px; cursor: grab; touch-action: pan-y; overflow: hidden; outline-offset: -8px;
+  perspective: 1500px; cursor: grab; touch-action: pan-y; overflow: hidden; overflow: clip; outline-offset: -8px;
 }
 .ring { position: absolute; left: 50%; top: 42%; width: 0; height: 0; transform-style: preserve-3d; }
-.slot { position: absolute; background: var(--ground); overflow: hidden; user-select: none; }
+.slot { position: absolute; background: var(--ground); overflow: hidden; overflow: clip; -webkit-user-select: none; user-select: none; }
 .slot > * { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
 .slot > .project { display: flex; flex-direction: column; padding: 32px 32px 24px; color: var(--mid); outline-offset: -12px; }
-.art { flex: 1; min-height: 0; margin-bottom: 16px; container-type: size; }
+.art { position: relative; cursor: pointer; flex: 1; min-height: 0; margin-bottom: 16px; container-type: size; }
 /* the drawings are 32 characters by 7, as big as fits */
-.art pre { font-size: min(28px, calc(100cqw / 32 / .603), calc(100cqh / 7 / 1.2)); line-height: 1.2; color: var(--mid); }
-.art .ice { color: var(--ice); } .art .dim { color: var(--dim); } .art .sun { color: var(--sun); }
-.project-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0 16px; }
+.art pre, .demo { font-size: min(28px, calc(100cqw / 32 / .603), calc(100cqh / 7 / 1.2)); line-height: 1.2; color: var(--mid); }
+.project .ice { color: var(--ice); } .project .dim { color: var(--dim); } .project .sun, .about.sun { color: var(--sun); }
+.project-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0 16px; flex-wrap: wrap; }
+.project-keys { display: flex; margin: -8px -12px -8px auto; }
+html:not(.js) .try { display: none; }
 .project h3 { font-size: 20px; line-height: 28px; color: var(--ice); }
-.kind { flex: none; min-width: 9ch; text-align: right; color: var(--dim); }
+.kind { margin-right: 1ch; color: var(--dim); }
 .project p { margin-top: 4px; text-wrap: pretty; }
+/* ---------- the working demos, on the same grid as the drawings ---------- */
+.demo { position: absolute; inset: 0; cursor: default; color: var(--mid); display: flex; flex-direction: column; }
+.demo pre { font-size: inherit; }
+.demo :is(input, textarea) { font: inherit; color: var(--ice); caret-color: var(--sun); background: none; border: 0; border-radius: 0; padding: 0; margin: 0; min-width: 0; outline: 0; resize: none; user-select: text; -webkit-user-select: text; appearance: none; }
+.demo ::placeholder { color: var(--dim); opacity: 1; }
+.tap { touch-action: manipulation; transition: color .15s var(--ease); }
+.tap:hover { color: var(--ice); }
+.tap:active, .demo .tap.lit { color: var(--sun); }
+.about .tap { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
+.row { display: flex; gap: 1ch; }
+/* phones zoom in on any field with smaller type than this */
+@media (hover: none) { .demo :is(input, textarea), .sheet-ink { font-size: max(16px, 1em); } }
+
+.sheet { position: relative; display: block; margin-bottom: 1.2em; border-bottom: 1px solid var(--line); cursor: text; }
+.sheet:focus-within { border-color: var(--sun); }
+.sheet textarea { display: block; position: relative; width: 100%; height: 3.6em; color: transparent; overflow: hidden; word-break: break-all; }
+.sheet-ink { position: absolute; inset: 0; white-space: pre-wrap; word-break: break-all; }
+
+.pill { margin-top: .4em; padding: .3em 1ch; border: 1px solid var(--mid); border-radius: 4px; max-height: calc(100% - 1.7em); overflow-y: auto; }
+.pill-line { display: flex; gap: 1ch; }
+.pill-line input { flex: 1; }
+.pill-menu { display: flex; flex-direction: column; align-items: flex-start; }
+.pill-menu .tap { white-space: pre; }
+
+.bar { display: flex; align-items: center; justify-content: space-between; height: 3em; margin: .3em 0 .6em; padding: 0 .4ch; border: 1px solid var(--mid); border-radius: 4px; overflow: hidden; }
+.bar .tap { flex: 1 0 auto; height: 100%; }
+.bar .shut { flex: 0 0 4ch; }
+.slide-name { margin: 0 1ch 0 0; }
+.slide { position: relative; margin-right: auto; white-space: pre; }
+.slide input, .lens input { position: absolute; inset: -1em 0; width: 100%; height: calc(100% + 2em); opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.slide:has(:focus-visible), .lens:has(:focus-visible) { outline: 1px dashed var(--sun); outline-offset: 4px; }
+.meter { white-space: pre; color: var(--dim); }
+.veil { position: fixed; inset: 0; z-index: 8; background: #000; opacity: 0; pointer-events: none; }
+
+.term { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; scrollbar-width: none; }
+.term-line { display: flex; white-space: pre; }
+.term-line input { flex: 1; }
+
+.phone { display: flex; gap: 2ch; }
+.phone-list { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: .6em 0; }
+
+.lens { --at: 0%; position: relative; flex: 1; width: 21ch; font-size: 1.5em; }
+.lens [lang] { letter-spacing: .6em; } /* Chinese is so much shorter that it needs room to be seen turning */
+.lens pre { position: absolute; inset: 0; line-height: 1.2; }
+.lens pre:nth-child(1) { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.lens pre:nth-child(2) { clip-path: inset(0 0 0 calc(var(--at) + 1.5ch)); }
+.lens .lens-edge { left: var(--at); }
+.lens input { inset: 0; height: 100%; }
+
 .controls { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .count { min-width: 8ch; text-align: center; font-variant-numeric: tabular-nums; }
 .count-now { display: inline-block; color: var(--ice); }
@@ -123,7 +174,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- the 404 page ---------- */
 .lost { position: relative; min-height: 100vh; min-height: 100svh; padding: 120px var(--edge) 32px; }
 .lost h1 { color: var(--ice); font-size: 64px; line-height: 1.1; }
-.lost h1.drawn { color: transparent; user-select: none; }
+.lost h1.drawn { color: transparent; -webkit-user-select: none; user-select: none; }
 .lost p { margin-top: 32px; font-size: 20px; line-height: 28px; color: var(--ice); }
 .lost nav { position: relative; z-index: 4; display: flex; margin: 16px 0 0 -12px; }
 .lost .key :is(.l, .r) { transition: transform .2s var(--ease); }
@@ -137,6 +188,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 @media (max-height: 760px) {
   .hero { padding-top: 88px; }
+  .slot > .project { padding: 20px 20px 12px; }
+  .project h3 { font-size: 15px; }
+  .project-keys .key { padding: 8px 6px; }
+  .project-keys { margin-right: -6px; }
+}
+/* where there is little room, an open demo takes the name's place; it stays for screen readers */
+@media (max-width: 720px), (max-height: 760px) {
+  .live h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 720px) {
   :root { --edge: 20px; }
@@ -146,8 +205,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .work { min-height: 0; padding-bottom: 56px; }
   .stage { flex: none; min-height: 0; height: 140vw; max-height: 620px; }
   .slot > .project { padding: 24px 16px 16px; }
+  .project h3 { font-size: 20px; }
+  .project-keys .key { padding: 12px 8px; }
   .project-head { flex-wrap: wrap; }
-  .kind { min-width: 0; }
+  .project-keys { margin: -8px -8px -4px; flex: 1 0 100%; }
   .email { font-size: 20px; line-height: 28px; padding: 8px 0; text-align: left; }
   .footer-row:not(.footer-end) { flex-direction: column; gap: 16px; }
   .footer-main { text-align: left; }
@@ -155,8 +216,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .footer-end .key { margin-right: -8px; }
 }
 @media (max-width: 360px) {
-  .kind { display: none; }
   .project h3 { font-size: 15px; line-height: 24px; }
+}
+@media (max-width: 360px) {
+  .live .about { line-height: 20px; }
+  .sheet { margin-bottom: .6em; }
 }
 @media (max-width: 340px) {
   .nav { justify-content: flex-end; }
