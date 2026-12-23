@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meterhouse, Tuesday March 17</title>
+<meta name="description" content="A concept home energy dashboard. Drag the hour line and watch the colors swell.">
+<meta name="theme-color" content="#f6f6f5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f2a413'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23dc6246'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root { --bg: #f6f6f5; --card: #fff; --raise: #eeeeec; --ink: #18181a; --mid: #55555a; --mute: #707076; --line: #18181a17; --sun: #f2a413; --sun-ink: #8a5a00; --ease: cubic-bezier(.22,1,.36,1); }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 15px/22px "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+a { color: inherit; text-decoration: none; } button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+svg { display: block; }
+.mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.app { min-height: 100svh; display: grid; grid-template-rows: 56px minmax(0, 1fr) auto; max-width: 1600px; margin: 0 auto; padding: 0 24px 24px; }
+.bar { display: flex; align-items: center; gap: 24px; }
+.bar b { font-weight: 500; font-size: 17px; } .bar span { color: var(--mid); } .bar a { margin-left: auto; color: var(--mid); } .bar a:hover { color: var(--ink); }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; min-height: 0; }
+.scene { position: relative; border-radius: 16px; overflow: hidden; min-height: 440px; background: #1b2338; }
+.scene { transition: none; isolation: isolate; }
+.orb, .blob { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; }
+.orb { width: 320px; height: 320px; margin: -160px 0 0 -160px; background: radial-gradient(closest-side, #fbf1d2 34%, #f3d47ee0 48%, #eec26a55 72%, #eec26a00); } .orb.moon { background: radial-gradient(closest-side, #f1efe4 20%, #cfd8d466 32%, #cfd8d400 62%); }
+/* one pool of color for each thing drawing power. The more it draws, the bigger the pool */
+.blob { width: 400px; height: 400px; margin: -200px 0 0 -200px; background: radial-gradient(closest-side, var(--c) 22%, color-mix(in srgb, var(--c) 82%, transparent) 42%, color-mix(in srgb, var(--c) 42%, transparent) 64%, color-mix(in srgb, var(--c) 12%, transparent) 84%, transparent); transition: opacity 240ms var(--ease); }
+.tag { position: absolute; left: 0; top: 0; width: 112px; margin: -22px 0 0 -56px; text-align: center; color: #18181a; pointer-events: none; transition: opacity 200ms var(--ease); } .tag b { display: block; font-weight: 500; }
+.dimmed { opacity: .16 !important; }
+.opening .tag { opacity: 0 !important; }
+.now { position: absolute; left: 24px; top: 20px; z-index: 1; transition: color 200ms linear; }
+.now .t { font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -.01em; }
+.side { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+.stats { background: var(--card); border: 1px solid var(--line); border-radius: 16px; display: grid; grid-template-columns: 1fr 1fr; }
+.stat { padding: 16px 20px; } .stat + .stat { border-left: 1px solid var(--line); } .stat:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); } .stat:nth-child(2) { border-left: 0; }
+.stat p { color: var(--mid); } .stat strong { display: block; font-weight: 500; font-size: 28px; line-height: 36px; } .stat:first-child strong { font-size: 40px; line-height: 48px; }
+.uses { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 12px 12px; }
+.uses h2 { font: inherit; font-weight: 500; padding: 0 8px 8px; }
+.uses ul { list-style: none; padding: 0; position: relative; height: 256px; }
+.uses li { position: absolute; inset: 0 0 auto; height: 32px; transition: transform 320ms var(--ease); }
+.uses button { width: 100%; height: 32px; display: grid; grid-template-columns: 104px 1fr 64px; align-items: center; gap: 12px; padding: 0 8px; background: none; border: 0; border-radius: 8px; text-align: left; transition: background-color 140ms var(--ease); }
+.uses button:hover, .uses button[aria-pressed=true] { background: var(--raise); }
+.uses i { height: 6px; border-radius: 3px; background: #c9c9c6; transform-origin: 0 50%; display: block; } .uses .lead i { background: var(--ink); }
+.uses em { font-style: normal; text-align: right; } .uses .idle { color: var(--mute); }
+.day { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-top: 16px; padding: 16px 20px 12px; }
+.day-head { display: flex; gap: 24px; align-items: center; } .day-head h2 { font: inherit; font-weight: 500; } .day-head > * { white-space: nowrap; } .key { display: flex; align-items: center; gap: 8px; color: var(--mid); } .key::before { content: ""; width: 14px; height: 3px; border-radius: 2px; background: var(--ink); } .key.s::before { height: 10px; background: var(--sun); }
+.chart { position: relative; height: 176px; margin-top: 8px; cursor: ew-resize; touch-action: pan-y; border-radius: 8px; }
+.chart > svg { width: 100%; height: 100%; overflow: visible; }
+.hour { position: absolute; top: 0; bottom: 24px; left: 0; width: 0; will-change: transform; pointer-events: none; }
+.hour::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+.hour b { position: absolute; left: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 3px solid var(--ink); top: -7px; }
+.ticks { position: absolute; inset: auto 0 0; height: 20px; } .ticks span { position: absolute; transform: translateX(-50%); font-size: 12px; line-height: 20px; color: var(--mute); } .ticks span:first-child { transform: none; } .ticks span:last-child { transform: translateX(-100%); }
+@media (max-width: 1000px) {
+  .app { padding: 0 16px 16px; grid-template-rows: 56px auto auto; } .bar span { display: none; } .top { grid-template-columns: minmax(0, 1fr); } .scene { min-height: 0; height: 420px; }
+  .day { grid-row: 2; margin: 0 0 16px; padding: 12px 16px; } .day-head { gap: 16px; font-size: 14px; } .top { grid-row: 3; display: contents; } .scene { grid-row: 2; margin-bottom: 16px; } .day { grid-row: 3; } .side { grid-row: 4; } .chart { height: 168px; } .now .t { font-size: 32px; line-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .uses li, .blob, .tag { transition: none; } }
+@media (max-width: 1000px) { .app { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 360px) { .day-head { flex-wrap: wrap; gap: 4px 16px; } }
+.scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--grain) 0 0 / 96px; }
+
+@media (pointer: coarse) { .bar a { position: relative; } .bar a::after { content: ""; position: absolute; inset: -12px -8px; } } /* a fingertip of room round the small links */
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar"><b>Meterhouse</b><span>Tuesday, March 17</span><a href="../../index.html#design">Concept by Aspen Wang</a></header>
+  <div class="top">
+    <section class="scene" id="scene" aria-label="What is drawing power, as pools of color"><div class="now" id="now"><div class="t"></div></div></section>
+    <aside class="side">
+      <div class="stats"><div class="stat"><p>Used today</p><strong id="used"></strong></div><div class="stat"><p>From the panels</p><strong id="own"></strong></div><div class="stat"><p>Paid</p><strong id="paid"></strong></div></div>
+      <div class="uses"><h2>Now</h2><ul id="uses"></ul></div>
+    </aside>
+  </div>
+  <section class="day">
+    <div class="day-head"><h2>Today, kW</h2><span class="key">Used</span><span class="key s">From the sun</span></div>
+    <div class="chart" id="chart" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="95"></div>
+  </section>
+</div>
+<script>
+const $ = (s) => document.querySelector(s), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), r1 = (v) => Math.round(v * 10) / 10;
+/* ---------- one day, in quarter hours ---------- */
+const N = 96, bump = (h, at, w) => Math.exp(-(((h - at) / w) ** 2)), on = (h, a, b) => (h >= a && h < b ? 1 : 0), wob = (i, k) => .5 + .5 * Math.sin(i * k + k * 7);
+const DEV = [
+  ["car", "Car", (h, i) => 2.2 * on(h, 1, 5.25) * (.97 + .03 * wob(i, 3))],
+  ["heat", "Heat pump", (h, i) => .18 + 1.1 * bump(h, 6.6, 1.5) + .62 * bump(h, 19.5, 2.6) + .1 * wob(i, 1.7)],
+  ["oven", "Oven", (h, i) => 2.1 * on(h, 18, 19.25) * (.72 + .28 * wob(i, 2.4)) + .9 * on(h, 7, 7.5)],
+  ["wash", "Washer", (h, i) => on(h, 11, 13) * (h < 11.5 ? 1.9 : .35 + .2 * wob(i, 4))],
+  ["water", "Hot water", (h) => 1.3 * bump(h, 7.4, .5) + .9 * bump(h, 21.6, .5)],
+  ["tv", "Television", (h) => .14 * on(h, 19.75, 22.75)],
+  ["light", "Lights", (h) => .02 + .22 * on(h, 6, 7.75) + .3 * on(h, 17.75, 23)],
+  ["fridge", "Fridge", (h, i) => .05 + .09 * (i % 5 < 2)],
+];
+const data = Array.from({ length: N }, (_, i) => { const h = i / 4, d = {}; DEV.forEach(([k, , f]) => (d[k] = Math.max(0, f(h, i)))); d.sun = h > 6.2 && h < 18.4 ? 3.7 * Math.pow(Math.sin(((h - 6.2) / 12.2) * Math.PI), 1.35) * (1 - .42 * bump(h, 14.4, .5) - .2 * bump(h, 9.6, .4)) : 0; d.use = DEV.reduce((s, [k]) => s + d[k], 0); return d; });
+const RATE = (h) => (h < 6 ? .12 : h >= 16 && h < 21 ? .38 : .24), LAST = 1.09; // last Tuesday used 9% more
+let U = 0, O = 0, P = 0, S = 0;
+data.forEach((d, i) => { const own = Math.min(d.use, d.sun); U += d.use / 4; O += own / 4; P += ((d.use - own) / 4) * RATE(i / 4); S += ((d.sun - own) / 4) * .08; Object.assign(d, { U, O, P, S }); });
+
+/* ---------- the house, as pools of color ---------- */
+const POOL = { water: ["#cf7a78", .42, .82], heat: ["#dc6246", .27, .62], light: ["#f0d277", .73, .80], fridge: ["#b9d6da", .46, .40], tv: ["#a198b8", .86, .50], wash: ["#6cb0aa", .52, .66], car: ["#6b99bd", .72, .62], oven: ["#e99a45", .55, .54] };
+const scene = $("#scene");
+scene.insertAdjacentHTML("afterbegin", `<i class="orb" aria-hidden="true"></i><i class="orb moon" aria-hidden="true"></i>${Object.entries(POOL).map(([k, [c]]) => `<i class="blob" data-p="${k}" style="--c:${c}" aria-hidden="true"></i>`).join("")}${DEV.map(([k, n]) => `<div class="tag" data-p="${k}" aria-hidden="true"><b>${n}</b><span></span></div>`).join("")}`);
+const [orb, moon] = scene.querySelectorAll(".orb"), blobs = [...scene.querySelectorAll(".blob")], tags = [...scene.querySelectorAll(".tag")];
+
+/* ---------- the chart ---------- */
+const TOP = 4, H = 188, xy = (i, v) => [(i / (N - 1)) * 1000, H - (v / TOP) * H];
+const curve = (k) => { let d = ""; for (let i = 0; i < N; i++) { const [x, y] = xy(i, data[i][k]); if (!i) { d = `M${r1(x)} ${r1(y)}`; continue; } const p = (j) => { j = clamp(j, 0, N - 1); return xy(j, data[j][k]); }, [a, b] = p(i - 1), [e, g] = p(i - 2), [u, v] = p(i + 1); d += `C${r1(a + (x - e) / 6)} ${r1(Math.min(H, b + (y - g) / 6))} ${r1(x - (u - a) / 6)} ${r1(Math.min(H, y - (v - b) / 6))} ${r1(x)} ${r1(y)}`; } return d; };
+const chart = $("#chart");
+chart.innerHTML = `<svg viewBox="0 0 1000 212" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="past"><rect id="pastr" width="0" height="212"/></clipPath></defs>${[1, 2, 3].map((v) => `<path d="M0 ${H - (v / TOP) * H}H1000" stroke="#18181a14" vector-effect="non-scaling-stroke"/>`).join("")}<path d="M0 ${H}H1000" stroke="#18181a40" vector-effect="non-scaling-stroke"/><path d="${curve("sun")}L1000 ${H}L0 ${H}Z" fill="#f2a413" fill-opacity=".22"/><path d="${curve("use")}" fill="none" stroke="#18181a" stroke-opacity=".22" stroke-width="2" vector-effect="non-scaling-stroke"/><g clip-path="url(#past)"><path d="${curve("sun")}L1000 ${H}L0 ${H}Z" fill="#f2a413"/><path d="${curve("use")}L1000 ${H}L0 ${H}Z" fill="#18181a" fill-opacity=".08"/><path d="${curve("use")}" fill="none" stroke="#18181a" stroke-width="2.25" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg><div class="hour"><b></b></div><div class="ticks mono">${[0, 6, 12, 18, 24].map((h) => `<span style="left:${(h / 24) * 100}%">${String(h).padStart(2, "0")}:00</span>`).join("")}</div>`;
+$("#uses").innerHTML = DEV.map(([k, n]) => `<li data-k="${k}"><button type="button" aria-pressed="false"><span>${n}</span><i></i><em></em></button></li>`).join("");
+const rows = [...document.querySelectorAll("#uses li")];
+
+/* ---------- one hour at a time ---------- */
+const TOPS = [[0, "#18242b"], [5, "#22333b"], [6.6, "#b9b4a4"], [8.4, "#c3d6d6"], [12, "#b7d3da"], [16.4, "#c3d5d2"], [17.6, "#cdd2c8"], [18.6, "#9db0b8"], [19.4, "#48606a"], [21, "#18242b"], [24, "#18242b"]];
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), blend = (h, SKY = TOPS) => { const i = SKY.findIndex(([t]) => t > h), a = SKY[Math.max(0, i - 1)], b = SKY[i < 0 ? SKY.length - 1 : i], k = clamp((h - a[0]) / (b[0] - a[0] || 1)), A = hex(a[1]), B = hex(b[1]); return A.map((v, j) => Math.round(v + (B[j] - v) * k)); };
+const FOOT = [[0, "#33474f"], [5, "#5a6a68"], [6.6, "#ecd3a8"], [8.4, "#f0efe2"], [12, "#eaf0ea"], [16.4, "#f2e9d2"], [17.6, "#f0d9ae"], [18.6, "#efcb9c"], [19.4, "#a98e79"], [21, "#33474f"], [24, "#33474f"]], LOW = (h) => blend(h, FOOT).join();
+const END = 74, DAWN = 20; // 18:30 and 05:00
+let at = 0, pick = "", opening = false, settling = 0, then = 0;
+const mid = (k) => { const i = Math.floor(at), a = data[i][k], b = data[Math.min(N - 1, i + 1)][k]; return a + (b - a) * (at - i); }; // between two quarter hours
+const pool = Object.fromEntries([...DEV.map(([k]) => [k, 0]), ["sun", 0]]), lead = { ...pool }; // lead runs ahead and pool follows it, so every change starts and ends gently
+/* the scene: sky, sun and pools. Sizes drift to their new value, so an oven switching on swells rather than pops */
+const show = () => {
+  const h = at / 4, W = scene.clientWidth, T = scene.clientHeight, size = Math.min(W / 860, T / 540, 1.25), tall = W < 600;
+  const [r, g, b] = blend(h), light = (r * .3 + g * .59 + b * .11) / 255;
+  scene.style.background = `linear-gradient(rgb(${r},${g},${b}) 20%, rgb(${LOW(h)}))`; $("#now").style.color = light > .5 ? "#18181a" : "#fff";
+  const arc = (el, k, s, o) => { el.style.transform = `translate(${r1(W * (.3 + k * .62))}px,${r1(T * (.62 - Math.sin(clamp(k) * Math.PI) * .42))}px) scale(${(size * s).toFixed(3)})`; el.style.opacity = clamp(o); };
+  arc(orb, (h - 6) / 12.6, .5 + pool.sun * .22, Math.min(h - 6, 18.4 - h) * 1.2); arc(moon, ((h + 5.4) % 24) / 11.4, .62, h < 12 ? 5.8 - h : h - 19);
+  const spot = (k) => { const [, x, y] = POOL[k]; return `translate(${r1(W * (tall ? .5 + (x - .57) * 1.05 : x))}px,${r1(T * (tall ? .62 + (y - .62) * .9 : y))}px)`; };
+  blobs.forEach((el) => { const k = el.dataset.p, v = pool[k]; el.style.opacity = clamp(v * 8); el.style.transform = `${spot(k)} scale(${(size * (tall ? 1.15 : 1) * (.34 + (1.05 * v) / Math.sqrt(v + .12))).toFixed(3)})`; });
+  if (opening) rows.forEach((li) => { const v = pool[li.dataset.k]; li.querySelector("i").style.transform = `scaleX(${clamp(v / 2.2, .004)})`; li.querySelector("em").textContent = v < .01 ? "Off" : v.toFixed(2) + " kW"; });
+  tags.forEach((el) => { const k = el.dataset.p; el.style.transform = spot(k); el.style.opacity = data[Math.round(at)][k] * size > .3 ? 1 : 0; });
+};
+const settle = (now) => {
+  const e = STILL ? 1 : 1 - Math.exp(-Math.min(.05, (now - then) / 1000) * 9); then = now; let far = 0;
+  for (const k in pool) { const want = mid(k); lead[k] += (want - lead[k]) * e; pool[k] += (lead[k] - pool[k]) * e; far = Math.max(far, Math.abs(want - pool[k])); }
+  show(); settling = far > .002 ? requestAnimationFrame(settle) : 0;
+};
+const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* the readouts. While the day is opening, the list and captions wait at the end of it */
+const paint = () => {
+  const i = Math.round(at), d = data[i], h = i / 4, time = `${String(Math.floor(h)).padStart(2, "0")}:${String((h % 1) * 60).padStart(2, "0")}`;
+  $("#now .t").textContent = time;
+  if (!opening || !rows[0].style.transform) {
+    const e = opening ? data[END] : d, order = DEV.map(([k]) => k).sort((a, b) => e[b] - e[a]), max = Math.max(1, e[order[0]]);
+    tags.forEach((el) => (el.lastChild.textContent = e[el.dataset.p].toFixed(1) + " kW"));
+    rows.forEach((li) => { const k = li.dataset.k, v = e[k]; li.style.transform = `translateY(${order.indexOf(k) * 32}px)`; li.querySelector("i").style.transform = `scaleX(${clamp(v / max, .004)})`; li.querySelector("em").textContent = v < .01 ? "Off" : v.toFixed(2) + " kW"; li.classList.toggle("idle", v < .01); li.classList.toggle("lead", k === order[0]); });
+  }
+  const u = mid("U"); $("#used").textContent = u.toFixed(1) + " kWh"; $("#own").textContent = Math.round((mid("O") / u) * 100) + "%"; $("#paid").textContent = "$" + mid("P").toFixed(2);
+  const w = chart.clientWidth, x = (at / (N - 1)) * w; $(".hour").style.transform = `translateX(${x}px)`; $(".hour b").style.transform = `translateY(${xy(0, mid("use"))[1] * (chart.clientHeight / 212)}px)`; $("#pastr").setAttribute("width", (at / (N - 1)) * 1000);
+  chart.setAttribute("aria-valuenow", i); chart.setAttribute("aria-valuetext", `${time}, using ${d.use.toFixed(1)} kilowatts`);
+  if (!settling) { then = performance.now(); settling = requestAnimationFrame(settle); }
+};
+const go = (v) => { at = clamp(v, 0, N - 1); paint(); };
+const take = () => { cancelAnimationFrame(auto); opening = false; document.body.classList.remove("opening"); }; // a hand on the chart ends the opening
+let auto = 0;
+const drag = (e) => { const r = chart.getBoundingClientRect(); go(((e.clientX - r.left) / r.width) * (N - 1)); };
+chart.addEventListener("pointerdown", (e) => { take(); chart.setPointerCapture(e.pointerId); drag(e); });
+chart.addEventListener("pointermove", (e) => { if (e.buttons || (e.pointerType === "mouse" && false)) drag(e); });
+chart.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 4, PageDown: -4, Home: -99, End: 99 }[e.key]; if (d) { e.preventDefault(); take(); go(Math.round(at) + d); } });
+const point = (k) => [...blobs, ...tags].forEach((p) => p.classList.toggle("dimmed", !!k && p.dataset.p !== k));
+rows.forEach((li) => { const b = li.firstChild; b.addEventListener("pointerenter", () => point(li.dataset.k)); b.addEventListener("pointerleave", () => point(pick)); b.addEventListener("click", () => { pick = pick === li.dataset.k ? "" : li.dataset.k; rows.forEach((x) => x.firstChild.setAttribute("aria-pressed", x.dataset.k === pick)); point(pick); }); });
+addEventListener("resize", paint);
+/* on load the day runs once, from before dawn to dinner, after the type is in so nothing shifts under it */
+if (STILL) go(END); else {
+  opening = true; document.body.classList.add("opening"); go(DAWN);
+  for (const k in pool) pool[k] = lead[k] = data[DAWN][k];
+  show();
+  let t0 = 0;
+  const run = (t) => { t0 ||= t; const k = clamp((t - t0) / 4200), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; if (k === 1) take(); go(DAWN + (END - DAWN) * e); if (k < 1) auto = requestAnimationFrame(run); };
+  Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]).then(() => { if (opening) auto = requestAnimationFrame(run); });
+}
+/* a fine grain, drawn once */
+{ const t = document.createElement("canvas"); t.width = t.height = 192; const q = t.getContext("2d"), im = q.createImageData(192, 192); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random(); im.data[i] = im.data[i + 1] = im.data[i + 2] = v > .5 ? 255 : 0; im.data[i + 3] = Math.abs(v - .5) * 30; } q.putImageData(im, 0, 0); document.documentElement.style.setProperty("--grain", `url(${t.toDataURL()})`); }
+</script>
+</body>
+</html>

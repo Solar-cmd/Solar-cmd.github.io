@@ -249,6 +249,7 @@
     still: false, mouse, spin, word: null,
     counts: { name: 0, sphere: 0 },
     get phase() { return this._phase; },
+    get built() { return introAt === 2; },
 
     resize() {
       vw = innerWidth;
@@ -273,6 +274,25 @@
       canvas.style.width = innerWidth + "px";
       canvas.style.height = innerHeight + "px";
       blank = false;
+    },
+
+    /* The carousel has a new set of slots: the same characters let go of the old frames and take hold of the new ones. */
+    regroup() {
+      const was = parts.map((p) => [p.px, p.py, p.f]), rnd = random(23);
+      frames = layFrames();
+      cast();
+      if (this.still) return;
+      parts.forEach((p, i) => {
+        if (!p.f || !was[i] || was[i][0] === undefined) return;
+        Carousel.project(p.f.i, p.f.u, p.f.v, p3);
+        const away = was[i][2] ? 1 : 0.35; // spare characters come from closer by
+        p.ox = clamp((was[i][0] - p3.x) * away, -vw, vw);
+        p.oy = clamp((was[i][1] - p3.y) * away, -vh, vh);
+        const a = rnd() * TAU, v = 500 + rnd() * 1500;
+        p.vx = Math.cos(a) * v;
+        p.vy = Math.sin(a) * v;
+        p.heat = 1;
+      });
     },
 
     /* Typing while the sphere is up: its letters spell the word. True if the key was used. */
@@ -320,6 +340,7 @@
 
     /* Press the sphere and it dents there; let go and it springs back, with a ripple running round it. */
     press(x, y) {
+      if (!this.disc) return;
       const { x: X, y: Y, r } = this.disc, { cy, sy, cp, sp } = turn;
       let nx = (x - X) / r, ny = (y - Y) / r;
       const d = Math.hypot(nx, ny);
@@ -364,8 +385,8 @@
       spell += ((word ? 1 : 0) - spell) * (1 - Math.exp(-dt * 6));
 
       // when frames keep coming late, ease off
-      pace += (dt - pace) * 0.04;
-      if ((paced += dt) > 1.2) {
+      if (!this.easy) pace += (dt - pace) * 0.04;
+      if (!this.easy && (paced += dt) > 1.2) {
         paced = 0;
         if (pace > 1 / 40 && quality > 0.3) quality -= 0.2;
         else if (pace > 1 / 26 && sharp > 1 && dpr > 1 && !word) { sharp = 1; this.resize(); }
@@ -394,7 +415,9 @@
       this.disc = { x: X, y: Y, r: R * 1.02, amount: clamp(p1 * 2 - 1), emptied: clamp((p2 - 0.35) / 0.45) };
       const settle = Math.exp(-dt * 9), hold = mouse.held;
 
+      const landed = p2 === 1; // every character is in a frame or gone, so the sphere no longer matters
       for (const p of parts) {
+        if (landed && !p.f) continue;
         // 1. the hero, arriving from the boot log
         let x = p.x, y = p.y, size = p.h ? p.h.size : 12, ink = p.h ? p.h.ink : INK.mid, alpha = p.h ? 1 : 0, ch = p.ch, squeeze = 1;
         let busy = 0;
@@ -410,7 +433,7 @@
 
         // 2. the sphere
         const k1 = clamp(p1 * 1.65 - p.d1 * 0.65);
-        if (k1 > 0) {
+        if (k1 > 0 && !landed) {
           const e = ease(k1);
           let out = 1;
           for (const d of dents) {

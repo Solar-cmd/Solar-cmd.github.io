@@ -87,6 +87,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: flex; flex-direction: column;
 }
 .work h2, .footer h2 { font-size: 32px; line-height: 40px; color: var(--ice); }
+.work-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; position: relative; z-index: 1; }
+.sets { display: flex; margin-right: -12px; }
+.sets { scroll-margin-top: 104px; }
+.sets .key[aria-pressed=true] { color: var(--ice); } .sets .key[aria-pressed=true] :is(.l, .r) { color: var(--sun); }
 .stage {
   flex: 1; min-height: 440px; margin: 0 calc(var(--edge) * -1); position: relative;
   perspective: 1500px; cursor: grab; touch-action: pan-y; overflow: hidden; overflow: clip; outline-offset: -8px;
@@ -99,6 +103,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* the drawings are 32 characters by 7, as big as fits */
 .art pre, .demo { font-size: min(28px, calc(100cqw / 32 / .603), calc(100cqh / 7 / 1.2)); line-height: 1.2; color: var(--mid); }
 .project .ice { color: var(--ice); } .project .dim { color: var(--dim); } .project .sun, .about.sun { color: var(--sun); }
+/* the design sites show a picture, so it gets most of the card */
+.slot[hidden] { display: none; }
+.slot[data-site] > .project { padding: 20px 20px 16px; } .slot[data-site] .art { margin-bottom: 12px; overflow: hidden; }
+.slot[data-site] .art > * { position: absolute; left: 0; top: 0; display: block; } .slot[data-site] img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.slot[data-site] canvas { pointer-events: none; } .slot[data-site] canvas[hidden] { display: none; }
 .project-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0 16px; flex-wrap: wrap; }
 .project-keys { display: flex; margin: -8px -12px -8px auto; }
 html:not(.js) .try { display: none; }
@@ -205,6 +214,8 @@ html:not(.js) .try { display: none; }
   .work { min-height: 0; padding-bottom: 56px; }
   .stage { flex: none; min-height: 0; height: 140vw; max-height: 620px; }
   .slot > .project { padding: 24px 16px 16px; }
+  .slot[data-site] > .project { padding: 20px 14px 12px; }
+  .sets { margin-right: -8px; }
   .project h3 { font-size: 20px; }
   .project-keys .key { padding: 12px 8px; }
   .project-head { flex-wrap: wrap; }
@@ -217,6 +228,7 @@ html:not(.js) .try { display: none; }
 }
 @media (max-width: 360px) {
   .project h3 { font-size: 15px; line-height: 24px; }
+  .work h2 { font-size: 20px; line-height: 28px; }
 }
 @media (max-width: 360px) {
   .live .about { line-height: 20px; }

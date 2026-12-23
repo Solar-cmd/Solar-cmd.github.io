@@ -6,7 +6,7 @@
   const quiet = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const mouse = Glyphs.mouse;
-  const calm = [document.querySelector(".controls .count"), ...document.querySelectorAll(".controls .key"), document.querySelector(".nav nav")];
+  const calm = [document.querySelector(".controls .count"), ...document.querySelectorAll(".controls .key"), document.querySelector(".nav nav"), document.querySelector(".sets")];
   // the words inside an element, not its full-width box
   const wordsIn = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
   const title = document.querySelector(".work h2");
@@ -155,8 +155,14 @@
   });
 
   /* ---------- the loop ---------- */
+  // on the name and in the showcase, once nothing moves and nobody has touched anything for a while,
+  // the characters are drawn one last time and left alone, and the rest runs at a third of the pace
+  let touched = 0, resting = false;
+  for (const kind of ["pointermove", "pointerdown", "pointerup", "keydown", "wheel", "touchmove", "focusin", "resize"]) addEventListener(kind, () => { touched = performance.now(); }, { passive: true });
   const loop = (now) => {
     requestAnimationFrame(loop);
+    Glyphs.easy = !loading && !Glyphs.still && now - touched > 2500 && scrollY === seen && Math.abs(seen - at) < 1 && Glyphs.built && !mouse.held && (seen < vh * 0.03 || (seen > workTop - vh * 0.1 && Carousel.hover < 0 && !Carousel.moving && !Carousel.live));
+    if (Glyphs.easy && now - last < 46) return;
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); // the first frame can be stamped before the script ran
     last = now;
     const y = seen = scrollY;
@@ -176,7 +182,9 @@
     Projects.update(dt, Carousel.front, visible && p2 > 0.9 && Carousel.cy < vh, Glyphs.still);
     // a still page is drawn again only when something about it is different
     const state = Glyphs.still ? [y, Carousel.rot, mouse.x, mouse.y, mouse.on].join() : "";
-    if (!state || state !== drawn) Glyphs.draw(dt, p1, p2, visible);
+    const rest = Glyphs.easy && (p1 === 0 || p2 === 1);
+    if ((!state || state !== drawn) && !(rest && resting)) Glyphs.draw(dt, p1, p2, visible);
+    resting = rest;
     drawn = state;
 
     root.classList.toggle("below", y > workTop - 40);

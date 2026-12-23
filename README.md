@@ -12,6 +12,11 @@ Open `index.html`, or host this folder anywhere. There is nothing to build or in
   A slot can also hold just a linked picture: `<article class="slot"><a href="https://example.com"><img src="shots/example.jpg" alt="Example home page"></a></article>`.
   Slots are 8:5, and about 3:4 on phones.
 
+- **Design sites:** the `<article class="slot" data-set="design">` entries are the second set, behind the [Design] switch. `data-site` names a folder
+  in `design/` and its two card pictures in `design/shots/` (`name.webp`, 1200 wide, and `name-s.webp`, 640 wide and squarer, for phones).
+  `data-at` picks which part of the picture stays when the card is wide, 0 for the top. Link to `index.html#design` to open that set.
+  Each site is one file with its own styles and script. Their typefaces come from Google Fonts; the main page loads nothing from outside.
+
 - **404 page:** `404.html`. GitHub Pages shows it for any address that doesn't exist, so its links start from the root of the site.
 
 ## Files
@@ -19,7 +24,8 @@ Open `index.html`, or host this folder anywhere. There is nothing to build or in
 - `js/sky.js`: the edge-orbit background, plus its ripples and pointer light
 - `js/glyphs.js`: every loose character, from load-in log to name to sphere to frames
 - `js/carousel.js`: the ring, dragging and keys
-- `js/projects.js`: the drawing in each slot
+- `js/projects.js`: the drawing or picture in each slot, and the [Code] / [Design] switch
+- `design/`: the six design sites, the 3D sources behind their pictures in `source/`, and `DIRECTIONS.md` with the thinking behind each
 - `js/ui.js`: brackets, email, footer line
 - `js/boot.js`: the load-in log, which counts the real page
 - `js/demos.js`: the working demo behind each card, fetched the first time a card is tapped

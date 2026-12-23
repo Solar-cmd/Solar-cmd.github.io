@@ -38,12 +38,18 @@
     </div>
 
     <section class="work" id="projects" aria-labelledby="work-title">
-      <h2 id="work-title">Projects</h2>
+      <div class="work-head">
+        <h2 id="work-title">Projects</h2>
+        <div class="sets" id="design" role="group" aria-label="Which projects">
+          <button class="key" type="button" data-show="code" aria-pressed="true">Code</button>
+          <button class="key" type="button" data-show="design" aria-pressed="false">Design</button>
+        </div>
+      </div>
 
       <div class="stage" role="group" aria-roledescription="carousel" aria-label="Projects" tabindex="0">
         <div class="ring">
           <!-- One slot per project. data-art picks its drawing in js/projects.js and its demo in js/demos.js. Add or remove slots freely. -->
-          <article class="slot" data-art="compress">
+          <article class="slot" data-set="code" data-art="compress">
             <div class="project">
               <div class="art" aria-hidden="true"></div>
               <div class="project-head">
@@ -53,7 +59,7 @@
               <p class="about"><span class="kind">Python</span> Lossless text compression that uses DistilGPT2 to predict each token</p>
             </div>
           </article>
-          <article class="slot" data-art="pill">
+          <article class="slot" data-set="code" data-art="pill">
             <div class="project">
               <div class="art" aria-hidden="true"></div>
               <div class="project-head">
@@ -63,7 +69,7 @@
               <p class="about"><span class="kind">Swift</span> Double-tap Shift on a Mac to ask Claude a quick question</p>
             </div>
           </article>
-          <article class="slot" data-art="touchbar">
+          <article class="slot" data-set="code" data-art="touchbar">
             <div class="project">
               <div class="art" aria-hidden="true"></div>
               <div class="project-head">
@@ -73,7 +79,7 @@
               <p class="about"><span class="kind">Rust</span> Function keys, brightness and volume for the MacBook Pro Touch Bar</p>
             </div>
           </article>
-          <article class="slot" data-art="vault">
+          <article class="slot" data-set="code" data-art="vault">
             <div class="project">
               <div class="art" aria-hidden="true"></div>
               <div class="project-head">
@@ -83,7 +89,7 @@
               <p class="about"><span class="kind">HTML</span> An encrypted file manager with a terminal, in one HTML file</p>
             </div>
           </article>
-          <article class="slot" data-art="phone">
+          <article class="slot" data-set="code" data-art="phone">
             <div class="project">
               <div class="art" aria-hidden="true"></div>
               <div class="project-head">
@@ -93,7 +99,7 @@
               <p class="about"><span class="kind">Shell</span> Scripts, fixes and docs for porting ColorOS 15 to the OnePlus 7 Pro</p>
             </div>
           </article>
-          <article class="slot" data-art="translate">
+          <article class="slot" data-set="code" data-art="translate">
             <div class="project">
               <div class="art" aria-hidden="true"></div>
               <div class="project-head">
@@ -101,6 +107,68 @@
                 <div class="project-keys"><button class="key try" type="button">Try it</button><a class="key" href="https://github.com/Solar-cmd/shark-english-rebuild">Repo</a></div>
               </div>
               <p class="about"><span class="kind">Python</span> Unofficial English rebuild of Shark 2.6.26, an Android root app</p>
+            </div>
+          </article>
+
+          <!-- The design set: six sites in design/, one card each. data-site names its folder and its picture in design/shots -->
+          <article class="slot" data-set="design" data-site="leeway" hidden>
+            <div class="project">
+              <div class="art" aria-hidden="true"></div>
+              <div class="project-head">
+                <h3>Leeway</h3>
+                <div class="project-keys"><a class="key" href="design/leeway/index.html">Open</a></div>
+              </div>
+              <p class="about">Wing sails for cargo ships</p>
+            </div>
+          </article>
+          <article class="slot" data-set="design" data-site="tramline" data-at="22" hidden>
+            <div class="project">
+              <div class="art" aria-hidden="true"></div>
+              <div class="project-head">
+                <h3>Tramline</h3>
+                <div class="project-keys"><a class="key" href="design/tramline/index.html">Open</a></div>
+              </div>
+              <p class="about">A typeface</p>
+            </div>
+          </article>
+          <article class="slot" data-set="design" data-site="nib" hidden>
+            <div class="project">
+              <div class="art" aria-hidden="true"></div>
+              <div class="project-head">
+                <h3>Nib 16</h3>
+                <div class="project-keys"><a class="key" href="design/nib/index.html">Open</a></div>
+              </div>
+              <p class="about">A pocket synth</p>
+            </div>
+          </article>
+          <article class="slot" data-set="design" data-site="meterhouse" hidden>
+            <div class="project">
+              <div class="art" aria-hidden="true"></div>
+              <div class="project-head">
+                <h3>Meterhouse</h3>
+                <div class="project-keys"><a class="key" href="design/meterhouse/index.html">Open</a></div>
+              </div>
+              <p class="about">A home energy dashboard</p>
+            </div>
+          </article>
+          <article class="slot" data-set="design" data-site="fathom" hidden>
+            <div class="project">
+              <div class="art" aria-hidden="true"></div>
+              <div class="project-head">
+                <h3>Fathom</h3>
+                <div class="project-keys"><a class="key" href="design/fathom/index.html">Open</a></div>
+              </div>
+              <p class="about">A dive to the sea floor</p>
+            </div>
+          </article>
+          <article class="slot" data-set="design" data-site="oddseed" hidden>
+            <div class="project">
+              <div class="art" aria-hidden="true"></div>
+              <div class="project-head">
+                <h3>Oddseed</h3>
+                <div class="project-keys"><a class="key" href="design/oddseed/index.html">Open</a></div>
+              </div>
+              <p class="about">A seed shop</p>
             </div>
           </article>
         </div>

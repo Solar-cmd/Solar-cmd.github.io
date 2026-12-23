@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tramline, a typeface drawn in parallel lines</title>
+<meta name="description" content="A concept typeface with one to seven tracks. Drag it to change its width and weight.">
+<meta name="theme-color" content="#ffcf1a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffcf1a'/%3E%3Cpath d='M4 10h24M16 10v18' stroke='%23151310' stroke-width='10'/%3E%3Cpath d='M4 10h24M16 10v18' stroke='%23ffcf1a' stroke-width='3.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap">
+<style>
+:root { --ground: #ffcf1a; --ink: #151310; --soft: #5b4a0a; --ease: cubic-bezier(.22,1,.36,1); --edge: clamp(20px, 3.4vw, 48px); }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--ground); color: var(--ink); font: 400 16px/24px "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+svg { display: block; overflow: visible; }
+path { fill: none; }
+h2 { font: 500 40px/44px "Familjen Grotesk", sans-serif; letter-spacing: -.02em; }
+.nav { display: flex; gap: 32px; padding: 24px var(--edge); font-weight: 500; }
+.nav .by { margin-left: auto; }
+
+/* hero */
+.hero { min-height: 100svh; display: flex; flex-direction: column; }
+.word { flex: 1; display: grid; align-content: center; padding: 0 var(--edge); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.word:active { cursor: grabbing; }
+.word svg { width: 100%; max-height: 62svh; }
+.deck { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: end; padding: 32px var(--edge) 40px; }
+.deck h1 { font: 500 clamp(28px, 3vw, 44px)/1.1 "Familjen Grotesk", sans-serif; letter-spacing: -.02em; max-width: 15em; }
+.dials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.dial label { display: flex; justify-content: space-between; font-weight: 500; margin-bottom: 8px; }
+.dial output { font-variant-numeric: tabular-nums; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; background: none; cursor: pointer; border-radius: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 12px; background: linear-gradient(currentColor 0 2px, transparent 2px 5px, currentColor 5px 7px, transparent 7px 10px, currentColor 10px); }
+input[type=range]::-moz-range-track { height: 12px; background: linear-gradient(currentColor 0 2px, transparent 2px 5px, currentColor 5px 7px, transparent 7px 10px, currentColor 10px); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 32px; margin-top: -10px; background: var(--ink); border: 0; border-radius: 0; }
+input[type=range]::-moz-range-thumb { width: 16px; height: 32px; background: var(--ink); border: 0; border-radius: 0; }
+
+/* tester */
+.tester { background: #f4f1ea; padding: 96px var(--edge); }
+.tester label { display: block; font-weight: 500; margin-bottom: 8px; }
+.tester input { width: 100%; max-width: 560px; height: 56px; font: 500 24px/1 "Familjen Grotesk", sans-serif; color: inherit; background: none; border: 0; border-bottom: 3px solid var(--ink); padding: 0; border-radius: 0; outline-offset: 8px; }
+.set { margin-top: 64px; display: grid; gap: clamp(20px, 3vw, 44px); min-height: 120px; }
+.set svg { width: 100%; }
+
+/* glyphs */
+.glyphs { background: var(--ink); color: var(--ground); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; padding: 96px var(--edge); align-items: start; }
+.plate { position: sticky; top: 48px; }
+.plate svg { width: 100%; height: min(74svh, 760px); margin-top: 32px; }
+.case { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid #4d4319; border-left: 1px solid #4d4319; list-style: none; padding: 0; }
+.case button { display: block; width: 100%; aspect-ratio: 1 / 1.12; padding: 22%; background: none; border: 0; border-right: 1px solid #4d4319; border-bottom: 1px solid #4d4319; color: inherit; cursor: pointer; transition: background-color 140ms var(--ease), color 140ms var(--ease); }
+.case button svg { width: 100%; height: 100%; }
+.case button[aria-pressed=true], .case button:hover { background: var(--ground); color: var(--ink); }
+.case button:focus-visible { outline-offset: -6px; }
+
+/* posters */
+.posters { padding: 96px var(--edge) 128px; background: #f4f1ea; }
+.wall { display: grid; grid-template-columns: 5fr 4fr 3fr; gap: 24px; margin-top: 48px; align-items: end; }
+.poster { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 24px; overflow: hidden; cursor: ew-resize; touch-action: pan-y; }
+.poster p { font-weight: 500; font-size: 15px; line-height: 20px; max-width: 18em; }
+.poster svg { width: 100%; }
+.p1 { background: #cf2d14; color: #fff1ec; aspect-ratio: 3 / 4.35; }
+.p2 { background: #1b3fd1; color: #fff; aspect-ratio: 3 / 4.5; }
+.p3 { background: #0c4a33; color: #b8f0c8; aspect-ratio: 1 / 2.25; }
+.foot { display: flex; flex-wrap: wrap; gap: 16px 32px; padding: 32px var(--edge); font-weight: 500; }
+.foot :last-child { margin-left: auto; }
+@media (max-width: 820px) {
+  .nav { gap: 20px; } .nav .by { display: none; }
+  .deck, .glyphs { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .dials { gap: 20px; } .dial label { font-size: 15px; }
+  .tester, .glyphs, .posters { padding-top: 64px; padding-bottom: 64px; }
+  .plate { position: static; } .plate svg { height: 260px; margin-top: 32px; }
+  .case { grid-template-columns: repeat(4, 1fr); }
+  .wall { grid-template-columns: 1fr 1fr; gap: 16px; } .p1 { grid-column: 1 / -1; } .p2, .p3 { aspect-ratio: auto; } .p3 { grid-column: 2; } .poster { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+@media (pointer: coarse) { header a, footer a { position: relative; } header a::after, footer a::after { content: ""; position: absolute; inset: -12px -8px; } } /* a fingertip of room round the small links */
+</style>
+</head>
+<body>
+<section class="hero">
+  <header class="nav"><a href="#tester">Tester</a><a href="#glyphs">Glyphs</a><a href="#posters">Posters</a><a class="by" href="../../index.html#design">Concept by Aspen Wang</a></header>
+  <div class="word" id="word"></div>
+  <div class="deck">
+    <h1>A typeface laid like track</h1>
+    <div class="dials">
+      <div class="dial"><label for="n">Tracks <output id="no"></output></label><input id="n" type="range" min="1" max="7" step="1"></div>
+      <div class="dial"><label for="w">Width <output id="wo"></output></label><input id="w" type="range" min="40" max="190" step="1"></div>
+      <div class="dial"><label for="t">Weight <output id="to"></output></label><input id="t" type="range" min="16" max="56" step="1"></div>
+    </div>
+  </div>
+</section>
+<main>
+  <section class="tester" id="tester">
+    <label for="say">Set your own words</label>
+    <input id="say" maxlength="36" value="Next stop harbor" autocomplete="off" spellcheck="false">
+    <div class="set" id="set" role="img"></div>
+  </section>
+  <section class="glyphs" id="glyphs">
+    <div class="plate"><h2>Every letter is one line, redrawn</h2><div id="big"></div></div>
+    <ul class="case" id="case"></ul>
+  </section>
+  <section class="posters" id="posters">
+    <h2>In use</h2>
+    <div class="wall">
+      <div class="poster p1" data-text="5" data-w="120" data-t="56" data-n="7"><p>Harbor to hills</p></div>
+      <div class="poster p2" data-text="LOOP|LOOP|LOOP" data-w="88" data-t="40" data-n="3"><p>A film season</p></div>
+      <div class="poster p3" data-text="U|P" data-w="170" data-t="56" data-n="4"><p>Platform 2</p></div>
+    </div>
+  </section>
+</main>
+<footer class="foot"><span>Tramline</span><a href="../../index.html#design">Back to projects</a></footer>
+<script>
+/* Letters are lines on a box w wide and 200 high. A third number is that corner's radius; without one it turns as wide as it can. */
+const H = 200, M = 100;
+const L = {
+  A: (w) => [[[0,H],[0,0],[w,0],[w,H]], [[0,M+16],[w,M+16]]],
+  B: (w) => [[[0,M],[0,0,0],[w,0],[w,M],[0,M]], [[0,M],[w,M],[w,H],[0,H,0],[0,M]]],
+  C: (w) => [[[w,0],[0,0],[0,H],[w,H]]],
+  D: (w) => [[[0,0,0],[w,0],[w,H],[0,H,0],"z"]],
+  E: (w) => [[[w,0],[0,0],[0,H],[w,H]], [[0,M],[w*.9,M]]],
+  F: (w) => [[[w,0],[0,0],[0,H]], [[0,M],[w*.9,M]]],
+  G: (w) => [[[w,0],[0,0],[0,H],[w,H],[w,M,0],[w*.5,M]]],
+  H: (w) => [[[0,0],[0,H]], [[w,0],[w,H]], [[0,M],[w,M]]],
+  I: () => [[[0,0],[0,H]]],
+  J: (w) => [[[w,0],[w,H],[0,H],[0,H*.62]]],
+  K: (w) => [[[0,0],[0,H]], [[w,0],[w,M],[0,M]], [[0,M],[w,M],[w,H]]],
+  L: (w) => [[[0,0],[0,H],[w,H]]],
+  M: (w) => [[[0,H],[0,0],[w*1.6,0],[w*1.6,H]], [[w*.8,0,0],[w*.8,H]]],
+  N: (w) => [[[0,H],[0,0],[w,0],[w,H]]],
+  O: (w) => [[[0,0],[w,0],[w,H],[0,H],"z"]],
+  P: (w) => [[[0,H],[0,0,0],[w,0],[w,M+10],[0,M+10]]],
+  Q: (w) => [[[0,0],[w,0],[w,H],[0,H],"z"], [[w*.5,H*.66],[w*.5,H*1.14]]],
+  R: (w) => [[[0,H],[0,0,0],[w,0],[w,M],[0,M]], [[0,M],[w,M],[w,H]]],
+  S: (w) => [[[w,0],[0,0],[0,M],[w,M],[w,H],[0,H]]],
+  T: (w) => [[[0,0],[w,0]], [[w/2,0,0],[w/2,H]]],
+  U: (w) => [[[0,0],[0,H],[w,H],[w,0]]],
+  V: (w) => [[[0,0],[0,H*.5],[w/2,H,8],[w,H*.5],[w,0]]],
+  W: (w) => [[[0,0],[0,H],[w*1.6,H],[w*1.6,0]], [[w*.8,0],[w*.8,H,0]]],
+  X: (w) => [[[0,0],[0,M],[w,M],[w,0]], [[0,H],[0,M],[w,M],[w,H]]],
+  Y: (w) => [[[0,0],[0,M],[w,M],[w,0]], [[w/2,M],[w/2,H]]],
+  Z: (w) => [[[0,0],[w,0],[w,M],[0,M],[0,H],[w,H]]],
+  0: (w) => [[[0,0],[w,0],[w,H],[0,H],"z"], [[w/2,H*.4],[w/2,H*.6]]],
+  1: (w) => [[[0,0],[w*.5,0],[w*.5,H]]],
+  2: (w) => [[[0,0],[w,0],[w,M],[0,M],[0,H,0],[w,H]]],
+  3: (w) => [[[0,0],[w,0],[w,M],[w*.2,M]], [[w*.2,M],[w,M],[w,H],[0,H]]],
+  4: (w) => [[[0,0],[0,M],[w,M]], [[w,0],[w,H]]],
+  5: (w) => [[[w,0],[0,0,0],[0,M,0],[w,M],[w,H],[0,H]]],
+  6: (w) => [[[w,0],[0,0],[0,H],[w,H],[w,M],[0,M]]],
+  7: (w) => [[[0,0],[w,0],[w,H]]],
+  8: (w) => [[[0,0],[w,0],[w,M],[0,M],"z"], [[0,M],[w,M],[w,H],[0,H],"z"]],
+  9: (w) => [[[0,H],[w,H],[w,0],[0,0],[0,M],[w,M]]],
+};
+const NAMES = Object.keys(L).sort((a, b) => (/\d/.test(a) - /\d/.test(b)) || (a < b ? -1 : 1));
+const f1 = (v) => Math.round(v * 10) / 10;
+
+/* one line with its corners turned on true arcs, so every track around it stays parallel */
+const line = (raw, R) => {
+  const z = raw[raw.length - 1] === "z", p = z ? raw.slice(0, -1) : raw, n = p.length;
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const c = p[i], a = p[i - 1] ?? (z ? p[n - 1] : null), b = p[i + 1] ?? (z ? p[0] : null);
+    if (!a || !b || c[2] === 0) { d += (d ? "L" : "M") + f1(c[0]) + " " + f1(c[1]); continue; }
+    const la = Math.hypot(a[0] - c[0], a[1] - c[1]), lb = Math.hypot(b[0] - c[0], b[1] - c[1]);
+    const u = [(a[0] - c[0]) / la, (a[1] - c[1]) / la], v = [(b[0] - c[0]) / lb, (b[1] - c[1]) / lb];
+    const half = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1]))) / 2;
+    const free = (q, i2, l) => (q[2] === 0 || (!z && (i2 === 0 || i2 === n - 1)) ? l : l / 2);
+    const t = Math.min((c[2] ?? R) / Math.tan(half), free(a, i - 1, la), free(b, i + 1, lb)), r = t * Math.tan(half);
+    d += (d ? "L" : "M") + f1(c[0] + u[0] * t) + " " + f1(c[1] + u[1] * t) + `A${f1(r)} ${f1(r)} 0 0 ${u[0] * v[1] - u[1] * v[0] < 0 ? 1 : 0} ${f1(c[0] + v[0] * t)} ${f1(c[1] + v[1] * t)}`;
+  }
+  return d + (z ? "Z" : "");
+};
+/* loose ends run on by half a weight, so they finish level with the outside of the curves */
+const ends = (l, w, t) => {
+  if (l[l.length - 1] === "z") return l;
+  const out = l.map((p) => [...p]), n = out.length;
+  for (const [i, j] of [[0, 1], [n - 1, n - 2]]) {
+    const p = l[i], q = l[j];
+    if (p[2] === 0) continue;
+    if (p[0] === q[0]) { if (p[1] === 0) out[i][1] -= t / 2; if (p[1] === H) out[i][1] += t / 2; }
+    else if (p[1] === q[1] && (p[1] === 0 || p[1] === H)) { if (p[0] === 0) out[i][0] -= t / 2; if (p[0] === w) out[i][0] += t / 2; }
+  }
+  return out;
+};
+const shape = (ch, w, t) => L[ch](w).map((l) => line(ends(l, w, t), 50)).join("");
+const wide = (ch, w) => Math.max(...L[ch](w).flat().filter((p) => p !== "z").map((p) => p[0]));
+/* wide in ink, narrower in the ground, and so on: n tracks */
+const tracks = (d, t, n, ink = "currentColor", ground = "var(--g)") => {
+  const u = t / (2 * n - 1);
+  return Array.from({ length: n }, (_, k) => `<path d="${d}" stroke="${k % 2 ? ground : ink}" stroke-width="${f1((2 * (n - k) - 1) * u)}"/>`).join("");
+};
+const set = (text, { w, t, n, gap = 14 }) => {
+  let x = t / 2, out = "";
+  for (const ch of text.toUpperCase()) {
+    if (ch === " ") { x += w * .6; continue; }
+    if (!L[ch]) continue;
+    out += `<g transform="translate(${f1(x)} 0)">${tracks(shape(ch, w, t), t, n)}</g>`;
+    x += wide(ch, w) + t + gap;
+  }
+  const W = Math.max(1, x - t / 2 - gap);
+  return `<svg viewBox="0 ${-t / 2} ${f1(W)} ${H + t}" aria-hidden="true">${out}</svg>`;
+};
+
+const $ = (s) => document.querySelector(s), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const now = { w: 64, t: 42, n: 5 }, word = $("#word"), narrow = matchMedia("(max-width: 820px)");
+word.style.setProperty("--g", "#ffcf1a");
+const draw = () => {
+  word.innerHTML = (narrow.matches ? ["TRAM", "LINE"] : ["TRAMLINE"]).map((s) => set(s, now)).join('<i style="height:20px"></i>');
+  for (const k of ["n", "w", "t"]) { $("#" + k).value = now[k]; $("#" + k + "o").textContent = Math.round(now[k]); }
+};
+let queued = 0;
+const later = (fn) => { cancelAnimationFrame(queued); queued = requestAnimationFrame(fn); };
+["n", "w", "t"].forEach((k) => $("#" + k).addEventListener("input", (e) => { now[k] = +e.target.value; later(() => { draw(); type(); }); }));
+let grab = null;
+word.addEventListener("pointerdown", (e) => { grab = { x: e.clientX, y: e.clientY, ...now }; word.setPointerCapture(e.pointerId); });
+word.addEventListener("pointermove", (e) => {
+  if (!grab) return;
+  now.w = Math.max(40, Math.min(190, grab.w + (e.clientX - grab.x) * .22));
+  if (e.pointerType === "mouse") now.t = Math.max(16, Math.min(56, grab.t - (e.clientY - grab.y) * .12));
+  later(() => { draw(); type(); });
+});
+["pointerup", "pointercancel"].forEach((n) => word.addEventListener(n, () => (grab = null)));
+narrow.addEventListener("change", () => { draw(); type(); });
+
+/* the tester: words fill lines that all end flush */
+const box = $("#set");
+box.style.setProperty("--g", "#f4f1ea");
+const type = () => {
+  const words = ($("#say").value.toUpperCase().replace(/[^A-Z0-9 ]/g, "").trim() || "Tramline").split(/\s+/);
+  const lines = [], most = narrow.matches ? 7 : 11;
+  for (const s of words) { const last = lines[lines.length - 1]; if (last !== undefined && (last + " " + s).length <= most) lines[lines.length - 1] = last + " " + s; else lines.push(s); }
+  box.setAttribute("aria-label", words.join(" "));
+  // letters widen until each line fills the measure
+  const full = (narrow.matches ? 5 : 9.4) * (now.w + now.t + 14);
+  box.innerHTML = lines.map((s) => {
+    let lo = 30, hi = 900;
+    for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2; let W = 0; for (const c of s) W += c === " " ? mid * .6 : wide(c, mid) + now.t + 14; W - 14 > full ? hi = mid : lo = mid; }
+    return set(s, { ...now, w: lo });
+  }).join("");
+};
+$("#say").addEventListener("input", type);
+
+/* the case */
+const big = $("#big");
+const show = (ch) => {
+  const w = 110, t = 44, W = wide(ch, w), d = shape(ch, w, t), g = [];
+  for (let x = 0; x <= W + .1; x += Math.max(W, 1) / 2) g.push(`M${f1(x)} -44V244`);
+  for (const y of [0, M, H]) g.push(`M-44 ${y}H${W + 44}`);
+  big.innerHTML = `<svg viewBox="${-48} -48 ${W + 96} 296" preserveAspectRatio="xMinYMid meet" style="--g:#151310" role="img" aria-label="The letter ${ch} with the line it was drawn from">${tracks(d, t, 4)}<path d="${g.join("")}" stroke="#7d6c26" stroke-width=".6"/><path d="${d}" stroke="#ff5a36" stroke-width="2"/></svg>`;
+  document.querySelectorAll(".case button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.ch === ch));
+};
+$("#case").innerHTML = NAMES.map((ch) => { const W = wide(ch, 100), t = 40; return `<li><button type="button" data-ch="${ch}" aria-label="${ch}" style="--g:#151310"><svg viewBox="${-t / 2} ${-t / 2} ${W + t} ${H + t}" aria-hidden="true">${tracks(shape(ch, 100, t), t, 3)}</svg></button></li>`; }).join("");
+document.querySelectorAll(".case button").forEach((b) => {
+  const on = () => { b.style.setProperty("--g", "#ffcf1a"); show(b.dataset.ch); }, off = () => { if (b.getAttribute("aria-pressed") !== "true") b.style.setProperty("--g", "#151310"); };
+  b.addEventListener("pointerenter", on); b.addEventListener("focus", on); b.addEventListener("click", on);
+  new MutationObserver(off).observe(b, { attributes: true, attributeFilter: ["aria-pressed"] });
+});
+show("R"); $('[data-ch="R"]').style.setProperty("--g", "#ffcf1a");
+
+/* posters: move across one to lay more track */
+document.querySelectorAll(".poster").forEach((p) => {
+  const o = { w: +p.dataset.w, t: +p.dataset.t, n: +p.dataset.n, gap: 8 }, art = document.createElement("div");
+  p.style.setProperty("--g", getComputedStyle(p).backgroundColor);
+  art.style.cssText = "display:grid;gap:8px"; art.setAttribute("aria-hidden", "true");
+  const paint = (n) => { art.innerHTML = p.dataset.text.split("|").map((s) => set(s, { ...o, n })).join(""); };
+  let was = 0;
+  p.addEventListener("pointermove", (e) => { const r = p.getBoundingClientRect(), n = 1 + Math.min(6, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * 7))); if (n !== was) paint(was = n); });
+  p.addEventListener("pointerleave", () => paint(was = o.n));
+  paint(o.n); p.append(art);
+});
+draw(); type();
+/* on load the tracks are laid once, one after another */
+if (!still) { now.n = 1; draw(); let k = 1; const lay = setInterval(() => { if (grab || k >= 5) return clearInterval(lay); now.n = ++k; draw(); }, 130); }
+</script>
+</body>
+</html>

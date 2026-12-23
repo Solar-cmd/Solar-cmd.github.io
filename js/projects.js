@@ -91,9 +91,75 @@
     }],
   };
 
-  const slots = Carousel.slots.map((slot) => {
+  /* ---------- the design sites: a picture of each, set in characters until it comes to the front ---------- */
+  const CELL = 9, SET = "#%&$@*+=/<>?{}0123456789";
+  const picture = (slot) => {
+    const box = slot.querySelector(".art"), link = slot.querySelector("a.key"), name = slot.dataset.site, up = (slot.dataset.at ?? 0) / 100; // which part of the picture to keep when the card is wider
+    const img = new Image(), sheet = document.createElement("canvas"), type = document.createElement("canvas"), pen = sheet.getContext("2d");
+    let cols = 0, rows = 0, order = [], at = 0, want = 0, brushed = new Map(), ready = false, w = 0;
+    img.alt = "";
+    img.decoding = "async";
+    img.draggable = false;
+    img.style.objectPosition = `50% ${up * 100}%`;
+    box.append(img, sheet);
+    const cell = (i) => [(i % cols) * CELL, Math.floor(i / cols) * CELL];
+    const cover = (i) => { const [x, y] = cell(i); pen.drawImage(type, x * 2, y * 2, CELL * 2, CELL * 2, x, y, CELL, CELL); };
+    const bare = (i) => { const [x, y] = cell(i); pen.clearRect(x, y, CELL, CELL); };
+    const lay = () => {
+      w = box.clientWidth;
+      cols = Math.ceil(w / CELL); rows = Math.ceil(box.clientHeight / CELL);
+      sheet.width = type.width = cols * CELL * 2; sheet.height = type.height = rows * CELL * 2;
+      sheet.style.width = cols * CELL + "px"; sheet.style.height = rows * CELL + "px";
+      pen.scale(2, 2);
+      // white characters, then the picture poured into them. Nothing is read back, so it works from a file too
+      const c = type.getContext("2d");
+      c.scale(2, 2);
+      c.font = `${CELL * 1.25}px ${getComputedStyle(document.body).fontFamily}`;
+      c.textAlign = "center"; c.textBaseline = "middle";
+      for (let i = 0; i < cols * rows; i++) { const [x, y] = cell(i); c.fillText(SET[(i * 7 + ((i * i) >> 3)) % SET.length], x + CELL / 2, y + CELL / 2); }
+      c.globalCompositeOperation = "source-in";
+      const k = Math.max((cols * CELL) / img.naturalWidth, (rows * CELL) / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+      c.drawImage(img, (cols * CELL - iw) / 2, (rows * CELL - ih) * up, iw, ih);
+      c.globalCompositeOperation = "destination-over";
+      c.fillStyle = "#04060c";
+      c.fillRect(0, 0, cols * CELL, rows * CELL);
+      order = Array.from({ length: cols * rows }, (_, i) => i).sort((a, b) => (a % cols) + ((a * 97) % 31) - (b % cols) - ((b * 97) % 31)); // roughly left to right
+      at = want ? order.length : 0;
+      if (at) pen.clearRect(0, 0, cols * CELL, rows * CELL); else order.forEach(cover);
+      ready = true;
+    };
+    img.addEventListener("load", () => { if (UI.still) sheet.hidden = true; else lay(); });
+    box.addEventListener("click", () => link.click());
+    // brushing the picture turns it back to characters for a moment
+    box.addEventListener("pointermove", (e) => {
+      if (!ready || UI.still || e.pointerType !== "mouse" || at < order.length) return;
+      const x = Math.floor(e.offsetX / CELL), y = Math.floor(e.offsetY / CELL);
+      for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
+        const cx = x + i, cy = y + j;
+        if (i * i + j * j > 10 || cx < 0 || cy < 0 || cx >= cols || cy >= rows) continue;
+        const id = cy * cols + cx;
+        if (!brushed.has(id)) cover(id);
+        brushed.set(id, 0.25 + ((id * 13) % 10) / 22);
+      }
+    });
+    return {
+      seconds: 0, show() {},
+      fetch() { if (!img.src) img.src = `design/shots/${name}${innerWidth <= 720 ? "-s" : ""}.webp`; },
+      front(on) { want = on ? 1 : 0; if (UI.still) sheet.hidden = true; },
+      tick(dt) {
+        if (!ready || sheet.hidden) return;
+        if (box.clientWidth && Math.abs(box.clientWidth - w) > 1) lay();
+        const to = want ? order.length : 0, by = Math.ceil((order.length * dt) / 0.75);
+        for (let k = 0; k < by && at !== to; k++) { if (at < to) bare(order[at++]); else cover(order[--at]); }
+        for (const [i, t] of brushed) { if (t - dt <= 0) { brushed.delete(i); if (at === order.length) bare(i); } else brushed.set(i, t - dt); }
+      },
+    };
+  };
+
+  const cards = new Map(Carousel.all.map((slot) => {
+    if (slot.dataset.site) return [slot, picture(slot)];
     const scene = scenes[slot.dataset.art], box = slot.querySelector(".art"), key = slot.querySelector(".try"), about = slot.querySelector(".about");
-    if (!scene || !box) return null;
+    if (!scene || !box) return [slot, null];
     const pre = document.createElement("pre");
     box.append(pre);
     const s = { art: slot.dataset.art, slot, box, pre, key, about, words: about?.innerHTML, seconds: scene[0], was: "", show(t) {
@@ -105,8 +171,9 @@
     s.show(99);
     key?.addEventListener("click", (e) => (live === s ? close(true) : open(s, e.detail === 0)));
     box.addEventListener("click", () => { if (live !== s) open(s); });
-    return s;
-  });
+    return [slot, s];
+  }));
+  const cardAt = (i) => cards.get(Carousel.slots[i]);
 
   /* ---------- the working demos ---------- */
   let live = null;
@@ -168,18 +235,51 @@
   };
   addEventListener("keydown", (e) => { if (e.key === "Escape" && live) close(true); });
 
-  let front = -1, at = 0;
+  /* ---------- the two sets ---------- */
+  let front = null, at = 0;
+  const sets = [...document.querySelectorAll("[data-show]")];
+  const fetchAll = () => Carousel.all.forEach((slot) => cards.get(slot)?.fetch?.());
+  const mark = () => sets.forEach((b) => b.setAttribute("aria-pressed", b.dataset.show === Carousel.set));
+  const swap = (set, quietly) => {
+    if (set === Carousel.set) return;
+    close();
+    front?.front?.(false);
+    front = null;
+    Carousel.use(set);
+    if (set === "design") fetchAll();
+    mark();
+    if (quietly) return;
+    Carousel.enter();
+    Carousel.resize();
+    Carousel.update(0);
+    Glyphs.regroup();
+    if (!UI.still) Carousel.slots.forEach((slot) => slot.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 620, easing: "ease-out" }));
+  };
+  sets.forEach((b) => {
+    b.addEventListener("click", () => swap(b.dataset.show));
+    b.addEventListener("pointerenter", () => { if (b.dataset.show === "design") fetchAll(); }); // a head start on the pictures
+  });
+  // the design sites link back here
+  if (location.hash === "#design") swap("design", true);
+  mark();
+
   window.Projects = {
     /* ready: the ring is built and on screen */
     update(dt, i, ready, still) {
-      if (i !== front) {
-        if (live && live !== slots[i]) close();
-        slots[front]?.show(99);
-        front = i;
+      const s = cardAt(i) ?? null;
+      if (s !== front) {
+        if (live && live !== s) close();
+        front?.show(99);
+        front?.front?.(false);
+        front = s;
         at = 0;
-        if (!still) slots[i]?.show(0);
+        if (!still) s?.show(0);
       }
-      const s = slots[i];
+      if (Carousel.set === "design") {
+        s?.front(ready || still);
+        Carousel.slots.forEach((slot) => cards.get(slot).tick(dt));
+        return;
+      }
       if (!s || s === live || at > s.seconds) return;
       if (still) at = 99;
       else if (ready) at += dt;

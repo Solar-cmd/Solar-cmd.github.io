@@ -3,27 +3,42 @@
 (() => {
   const stage = document.querySelector(".stage");
   const ring = stage.querySelector(".ring");
-  const slots = [...ring.querySelectorAll(".slot")];
+  const all = [...ring.querySelectorAll(".slot")];
   const now = document.querySelector(".count-now");
-  const n = slots.length;
-  const STEP = (Math.PI * 2) / n;
+  let slots = [], n = 0, STEP = 0; // the set on show, and the angle between two of its slots
   const P = 1500; // the same perspective as .stage in the stylesheet
   const HOLD = 7; // seconds each slot stays at the front
-
-  document.querySelector(".count-all").textContent = n;
-  slots.forEach((slot, i) => {
-    slot.setAttribute("role", "group");
-    slot.setAttribute("aria-roledescription", "slide");
-    slot.setAttribute("aria-label", `${slot.querySelector("h3")?.textContent ?? "Empty slot"}, ${i + 1} of ${n}`);
-  });
 
   let vel = 0, target = null, held = 0, front = -1, leanX = 0, leanY = 0, wantX = 0, wantY = 0;
   let top = 0, height = 0;
 
   const Carousel = (window.Carousel = {
-    slots, n, w: 460, h: 288, R: 460, rot: 0, tilt: 0, cx: 0, cy: 0,
+    all, slots, n, set: "", w: 460, h: 288, R: 460, rot: 0, tilt: 0, cx: 0, cy: 0,
     hover: -1, front: 0, paused: false, live: false, still: false,
 
+    /* Show one set of slots: "code" or "design". The caller lays everything out again after it. */
+    use(set) {
+      this.set = set;
+      this.slots = slots = all.filter((slot) => slot.dataset.set === set);
+      this.n = n = slots.length;
+      STEP = (Math.PI * 2) / n;
+      front = this.hover = -1;
+      this.front = 0;
+      target = null;
+      vel = held = 0;
+      this.rot = 0;
+      all.forEach((slot) => { slot.hidden = slot.dataset.set !== set; });
+      document.querySelector(".count-all").textContent = n;
+      slots.forEach((slot, i) => {
+        slot.setAttribute("role", "group");
+        slot.setAttribute("aria-roledescription", "slide");
+        slot.setAttribute("aria-label", `${slot.querySelector("h3")?.textContent ?? "Empty slot"}, ${i + 1} of ${n}`);
+      });
+    },
+    /* come round to the first slot from a little way off */
+    enter() { if (!this.still) { this.rot = -STEP * 1.4; target = 0; } },
+
+    get moving() { return !!drag || target !== null || Math.abs(wantX - leanX) + Math.abs(wantY - leanY) > 0.01; },
     /* where the stage is on the page */
     place() {
       const box = stage.getBoundingClientRect();
@@ -110,6 +125,8 @@
       return this.paused;
     },
   });
+
+  Carousel.use("code");
 
   /* The counter rolls like a split-flap board */
   const flip = (text) => {
