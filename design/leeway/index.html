@@ -71,8 +71,9 @@ img { display: block; } ul { list-style: none; padding: 0; }
 
 .wind { position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: linear-gradient(160deg, #0b2131, #12303f 60%, #1b3b47); color: var(--cream); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; } .wind:active { cursor: grabbing; } .wind canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wind h2, .ships h2, .talk h2 { font-size: clamp(40px, 4.6vw, 72px); }
-.wind h2 { position: absolute; left: var(--edge); top: 104px; } .share { position: absolute; left: var(--edge); bottom: 40px; } .share .big { display: block; font-size: clamp(80px, 11vw, 176px); font-variant-numeric: tabular-nums; line-height: .9; } .share span { display: block; margin-top: 8px; }
+.wind h2 { position: absolute; left: var(--edge); top: 104px; } .share { position: absolute; left: var(--edge); bottom: 72px; } .share .big { display: block; font-size: clamp(80px, 11vw, 176px); font-variant-numeric: tabular-nums; line-height: .9; } .share span { display: block; margin-top: 8px; }
 .sea { position: absolute; left: 60%; top: 52%; width: 0; height: 0; } .sea > * { position: absolute; }
+.rim { position: absolute; left: 0; bottom: -1px; width: 100%; height: 160px; pointer-events: none; overflow: visible; }
 .vane { left: -36px; top: -36px; width: 72px; height: 72px; border-radius: 50%; background: var(--cream); box-shadow: 0 8px 24px #1c232926; display: grid; place-items: center; cursor: inherit; will-change: transform; } .vane svg { width: 28px; height: 28px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .ships { padding: 120px var(--m) var(--m); } .ships h2 { padding: 0 calc(var(--edge) - var(--m)) 48px; }
@@ -86,15 +87,18 @@ img { display: block; } ul { list-style: none; padding: 0; }
 
 .talk { position: relative; margin: 0 var(--m); height: calc(100svh - 96px); min-height: 480px; border-radius: 24px; overflow: hidden; color: #fff; background: #1a3346 url(i/ribbon-b.webp) center / cover; } .talk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .talk div { position: absolute; left: calc(var(--edge) - var(--m) + 4px); top: 88px; } .copy { margin-top: 28px; position: relative; } .copy span { transition: opacity 240ms var(--ease), transform 420ms var(--ease); } .copy span + span { position: absolute; left: 24px; opacity: 0; transform: translateY(12px); } .copy.did span { opacity: 0; transform: translateY(-12px); } .copy.did span + span { opacity: 1; transform: none; }
-.foot { display: flex; justify-content: space-between; gap: 24px; padding: 28px var(--edge); } .foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* the footer lies still under the page, and the page lifts off it */
+#page { position: relative; z-index: 1; background: var(--cream); padding-bottom: var(--m); } .rim.down { bottom: auto; top: calc(100% - 1px); transform: scaleY(-1); }
+.foot { position: sticky; bottom: 0; height: min(calc(24vw + 152px), 76svh); overflow: hidden; background: #0b2131; color: var(--cream); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding: 32px var(--edge); } .foot span { font: 400 min(26vw, 52svh)/.8 "Funnel Display", sans-serif; letter-spacing: -.04em; margin-left: -.04em; padding-bottom: .19em; } .foot a { white-space: nowrap; } .foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 820px) {
   :root { --m: 8px; }
-  .hero > img { object-position: 74% 50%; } .say { top: 38%; right: 20px; } .facts { top: auto; bottom: 32px; transform: none; right: auto; left: var(--edge); }
+  .hero > img { object-position: 74% 50%; } .say { top: 38%; right: 20px; } .facts { top: auto; bottom: 56px; transform: none; right: auto; left: var(--edge); }
   .open .front { clip-path: inset(0 0 0 0 round 24px); } .by { font-size: 0; } .logo { left: 16px; margin: 0; } .compact .logo { transform: translateX(calc(50vw - var(--m) - 116px)); } .inside { inset: 0; }
   .mark { display: none; } .under { left: var(--m); right: var(--m); width: auto; top: calc(var(--m) + var(--bar) + 8px); z-index: 13; transform: translateY(calc(100% + 16px)); background: var(--card); } .set { top: 64px; }
   .back { display: block; position: absolute; left: 8px; top: 8px; height: 48px; padding: 0 16px 0 44px; font: 400 24px/48px "Funnel Display", sans-serif; } .back svg { position: absolute; left: 12px; top: 14px; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .sea { left: 50%; top: 47%; } .wind h2 { top: 88px; } .share { bottom: 24px; }
+  .foot { height: 248px; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 16px; padding: 24px 20px; } .foot span { font-size: 26vw; }
+  .sea { left: 50%; top: 47%; } .wind h2 { top: 88px; } .share { bottom: 56px; }
   .ships { padding-top: 80px; } .ships h2 { padding-bottom: 32px; } .grid { grid-template-columns: 1fr; grid-template-rows: repeat(3, 280px); height: auto; } .grid .tile:first-child { grid-row: auto; }
   .sheet h2 { left: 20px; top: 20px; } .sheet dl { left: 12px; bottom: 12px; gap: 32px; } .sheet dd { font-size: 28px; line-height: 32px; } .talk div { left: 20px; top: 88px; } .talk img { object-position: 72% 50%; }
 }
@@ -109,13 +113,15 @@ img { display: block; } ul { list-style: none; padding: 0; }
   <section class="hero" id="top" data-b="hero"><img id="pic" alt="Curved metal wings flowing into one another against an evening sky" srcset="i/hero-s.webp 1200w, i/hero-m.webp 1900w, i/hero.webp 2880w" sizes="max(100vw, 156vh)" src="i/hero.webp">
     <div class="say"><h1>Cargo ships, moved by wind</h1><a class="pill" href="#wind">Explore</a></div>
     <ul class="facts"><li>37 m tall</li><li>Folds in port</li><li>Fits working ships</li></ul>
+    <svg class="rim" aria-hidden="true"><defs><linearGradient id="dusk" gradientUnits="userSpaceOnUse"><stop stop-color="#0b2131"/><stop offset=".6" stop-color="#12303f"/><stop offset="1" stop-color="#1b3b47"/></linearGradient></defs><g fill="url(#dusk)"><path opacity=".45"/><path/></g></svg>
   </section>
-  <section class="wind" id="wind" data-b="field"><canvas aria-hidden="true"></canvas><h2>Turn the wind</h2>
+  <section class="wind" id="wind" data-b="field"><canvas aria-hidden="true"></canvas><svg class="rim" aria-hidden="true"><g fill="#f3eedd"><path opacity=".3"/><path/></g></svg><h2>Turn the wind</h2>
     <div class="sea"><div class="vane" id="vane" role="slider" tabindex="0" aria-label="Wind direction" aria-valuemin="0" aria-valuemax="359"><svg viewBox="0 0 28 28"><path d="M14 4v20M6 16l8 8 8-8"/></svg></div></div>
     <p class="share"><b class="big" id="pct" style="font-weight:400"></b><span>of the push is wind</span></p>
   </section>
   <section class="ships" id="ships" data-b="shell"><h2>Built for three kinds of ship</h2><div class="grid" id="grid"></div></section>
   <section class="talk" id="talk" data-b="ribbon"><img src="i/ribbon.webp" srcset="i/ribbon-s.webp 1200w, i/ribbon.webp 2000w" sizes="max(100vw, 156vh)" alt="A long ribbon of slim blades rolling over in low sun" loading="lazy" decoding="async"><div><h2>Talk to us</h2><button class="pill copy" type="button" aria-live="polite"><span>hello@leeway.example</span><span>Copied</span></button></div></section>
+  <svg class="rim down" aria-hidden="true"><g fill="#f3eedd"><path opacity=".3"/><path/></g></svg>
 </main>
 <footer class="foot"><span>Leeway</span><a href="../../index.html#design">Back to projects</a></footer>
 
@@ -195,7 +201,7 @@ const plant = () => {
   W = wind.clientWidth; H = wind.clientHeight; D = Math.min(2, devicePixelRatio || 1); pad.width = W * D; pad.height = H * D;
   const g = W < 820 ? 38 : 48, box = wind.getBoundingClientRect(), words = [$("h2", wind), $(".share")].map((el) => { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); return [b.left - box.left, b.top - box.top, Math.max(b.right, b.left + (el.tagName === "P" ? parseFloat(getComputedStyle(pct).fontSize) * 2.2 : 0)) - box.left, b.bottom - box.top]; }); // room for the widest number
   blades = []; for (let y = 0, row = 0; y < H + g; y += g * .9, row++) for (let x = row % 2 ? g / 2 : 0; x < W + g; x += g) {
-    const near = Math.min(...words.map(([l, t, r, b]) => Math.hypot(Math.max(l - x, 0, x - r), Math.max(t - y, 0, y - b)))), size = clamp((near - 26) / 90) * g / 50; // they shrink away round the words
+    const near = Math.min(...words.map(([l, t, r, b]) => Math.hypot(Math.max(l - x, 0, x - r), Math.max(t - y, 0, y - b)))), size = clamp((near - 26) / 90) * clamp((y - 8) / 64) * g / 50; // they shrink away round the words
     if (size > .04) blades.push({ x, y, size, own: 9 * Math.sin(x * .006 + y * .004) + 6 * Math.sin(y * .011 - x * .003), lead: at, a: 0, v: 0 });
   }
   for (const b of blades) b.a = trim(turn(0, at)) + b.own;
@@ -206,6 +212,7 @@ const paint = () => {
   for (const b of blades) { const q = b.a * Math.PI / 180, c = Math.cos(q) * b.size * D, s = Math.sin(q) * b.size * D, lit = .5 - .5 * Math.cos(2 * (q + .5)); // broadside to the sun is brightest
     pen.setTransform(c, s, -s, c, (b.x + 4) * D, (b.y + 7) * D); pen.fillStyle = "#06141e80"; pen.fill(SHAPE); pen.setTransform(c, s, -s, c, b.x * D, b.y * D); const k = clamp(.06 + lit * .94 + b.v * .0006); pen.fillStyle = TONE[Math.round(k * 64)]; pen.fill(SHAPE); pen.fillStyle = TONE[Math.round(k * 44)]; pen.fill(HALF); }
   const n = Math.round(push * 100); if (n !== said) { said = n; pct.textContent = n + "%"; }
+  gust();
 };
 const step = (now) => { // springs. The loop ends itself once everything is at rest
   const dt = Math.min(.032, (now - prev) / 1000 || .016); prev = now; let busy = 0;
@@ -224,9 +231,23 @@ wind.addEventListener("pointermove", (e) => { // a passing pointer is a small gu
 });
 ["pointerup", "pointercancel", "lostpointercapture"].forEach((n) => wind.addEventListener(n, () => (held = false))); vane.style.touchAction = "none";
 vane.addEventListener("keydown", (e) => { const d = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10 }[e.key]; if (d) { e.preventDefault(); aim(to + d); } });
-const lay = () => { plant(); paint(); }; lay(); document.fonts?.ready.then(lay); let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide || wind.clientHeight !== H) { wide = innerWidth; lay(); go(); } });
+/* ---------- the edges between sections are sails as well: they belly out with the wind you set, and a quick scroll makes them billow ---------- */
+const r1 = (v) => Math.round(v * 10) / 10, rims = $$(".rim").map((el) => ({ on: false, cloth: $$("path", el).map((path, i) => ({ path, h: 0, v: 0, x: .5, slack: i ? 1 : .62 })) })); let blow = 0, blown = 0;
+const hang = () => { for (const { on, cloth } of rims) if (on || still) for (const { path, h, x } of cloth) { const y = r1(160 - clamp(h, 0, 150)), p = x * W; path.setAttribute("d", `M0 160C${r1(p * .5)} 160 ${r1(p * .5)} ${y} ${r1(p)} ${y}C${r1((p + W) / 2)} ${y} ${r1((p + W) / 2)} 160 ${W} 160V162H0Z`); } };
+const full = () => [Math.min(92, W * .075) * (.42 + .58 * push / .82), .54 + .14 * Math.sin(at * Math.PI / 180)]; // how deep the belly, and how far along
+const billow = (now) => {
+  const dt = Math.min(.032, (now - blown) / 1000 || .016), [h, x] = full(); blown = now; let busy = 0;
+  for (const { on, cloth } of rims) if (on) cloth.forEach((c, i) => { const goal = i ? h : h * 1.32; c.v += ((goal - c.h) * 74 * c.slack - c.v * 8 * c.slack) * dt; c.h += c.v * dt; c.x += (x - c.x) * (1 - Math.exp(-dt * 5 * c.slack)); busy = Math.max(busy, Math.abs(c.v), Math.abs(goal - c.h) * 6, Math.abs(x - c.x) * 900); });
+  hang(); blow = busy > 1.5 ? requestAnimationFrame(billow) : 0;
+};
+const gust = () => { if (still) { const [h, x] = full(); for (const { cloth } of rims) cloth.forEach((c, i) => { c.h = i ? h : h * 1.32; c.x = x; }); hang(); } else if (!blow && rims.some((r) => r.on)) { blown = performance.now(); blow = requestAnimationFrame(billow); } };
+const cut = () => { const a = 160 * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), L = (W * dx + H * dy) / 2; Object.entries({ x1: W / 2 - dx * L, y1: 160 + H / 2 - dy * L, x2: W / 2 + dx * L, y2: 160 + H / 2 + dy * L }).forEach(([k, v]) => $("#dusk").setAttribute(k, v)); hang(); gust(); }; // the same dusk as the section below, carried on upward
+const near = new IntersectionObserver((es) => { es.forEach((e) => (rims[$$(".rim").indexOf(e.target)].on = e.isIntersecting)); gust(); }); $$(".rim").forEach((el) => near.observe(el));
+let rode = scrollY; addEventListener("scroll", () => { const d = clamp(scrollY - rode, -90, 90); rode = scrollY; if (still) return; for (const { on, cloth } of rims) if (on) for (const c of cloth) c.v = clamp(c.v + d * 3.2 * c.slack, -420, 420); gust(); }, { passive: true });
+const lay = () => { plant(); paint(); cut(); }; lay(); document.fonts?.ready.then(lay); let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide || wind.clientHeight !== H) { wide = innerWidth; lay(); go(); } });
 new IntersectionObserver(([e]) => { seenWind = e.isIntersecting; if (seenWind) aim(to); }, { threshold: .25 }).observe(wind);
 
+{ const foot = $(".foot"); foot.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) scrollTo(0, document.documentElement.scrollHeight); }); } // it lies under the page, so tabbing to it lifts the page
 const copy = $(".copy"); copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText("hello@leeway.example"); } catch { return; } copy.classList.add("did"); setTimeout(() => copy.classList.remove("did"), 1600); });
 </script>
 </body>

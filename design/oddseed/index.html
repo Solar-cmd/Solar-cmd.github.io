@@ -49,10 +49,13 @@ h1 { font-size: clamp(48px, 6.6vw, 100px); line-height: .95; }
 
 .how { background: var(--green); color: var(--cream); padding: 104px var(--edge); display: grid; grid-template-columns: 4fr 3fr 5fr; gap: 24px 40px; align-items: end; }
 .how h2 { grid-column: 1 / -1; font-size: clamp(36px, 4.6vw, 68px); line-height: 1; margin-bottom: 24px; } .how svg { width: 100%; } .how p { margin-top: 20px; font-size: 20px; line-height: 28px; max-width: 17em; }
-.foot { background: var(--sun); padding: 32px var(--edge); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; }
+.garden, .shop, .how { position: relative; z-index: 1; } .garden { background: var(--pink); } .rim { position: absolute; left: 0; bottom: calc(100% - 12px); width: 100%; height: 112px; pointer-events: none; }
+.rim.down { bottom: auto; top: calc(100% - 12px); transform: scaleY(-1); }
+/* the footer lies still under the page, and the page lifts off it */
+.foot { position: sticky; bottom: 0; height: min(68svh, 520px); overflow: hidden; background: var(--sun); color: var(--cream); display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 32px; padding: 24px var(--edge); } .foot > :not(svg) { position: relative; } .foot > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (max-width: 820px) {
   .say { width: auto; right: var(--edge); top: 88px; } .say p { margin-top: 16px; font-size: 18px; line-height: 26px; } .say .btn { margin-top: 16px; }
-  .shop { padding: 64px var(--edge); } .packets { grid-template-columns: 1fr 1fr; gap: 32px 16px; margin-top: 32px; } .packet, .packet:nth-child(n) { grid-column: span 1; } .packet:nth-child(1), .packet:nth-child(6) { grid-column: 1 / -1; } .packet h3 { font-size: 20px; line-height: 24px; } .packet p { font-size: 16px; line-height: 23px; }
+  .shop { padding: 64px var(--edge) 120px; } .packets { grid-template-columns: 1fr 1fr; gap: 32px 16px; margin-top: 32px; } .packet, .packet:nth-child(n) { grid-column: span 1; } .packet:nth-child(1), .packet:nth-child(6) { grid-column: 1 / -1; } .packet h3 { font-size: 20px; line-height: 24px; } .packet p { font-size: 16px; line-height: 23px; }
   .how { grid-template-columns: 1fr; padding: 64px var(--edge); gap: 32px; } .how h2 { margin-bottom: 0; } .how svg { max-width: 300px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stem, .leaf, .seed, .face.go { animation: none; } .face { transition: none; } }
@@ -76,7 +79,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events
   <div><svg viewBox="0 0 240 260" id="h2"></svg><p>One seed to a pot</p></div>
   <div><svg viewBox="0 0 420 260" id="h3"></svg><p>Two weeks by a window</p></div>
 </section>
-<footer class="foot"><span>Oddseed</span><a href="../../index.html#design">Back to projects</a></footer>
+<footer class="foot"><svg id="last" aria-hidden="true"></svg><span>Oddseed</span><a href="../../index.html#design">Back to projects</a></footer>
 <script>
 const $ = (s) => document.querySelector(s), TAU = Math.PI * 2, r1 = (v) => Math.round(v * 10) / 10;
 const dice = (s) => { let a = (s * 2654435761) >>> 0; const r = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; r.of = (l) => l[Math.floor(r() * l.length)]; r.in = (a, b) => a + r() * (b - a); return r; };
@@ -174,6 +177,43 @@ document.querySelectorAll(".packet").forEach((el, i) => {
   $("#h2").innerHTML = `${paper(poly([[44, 132], [196, 128], [174, 248], [70, 251]]), C.red, 6)}${paper(poly([[34, 108], [206, 104], [204, 142], [36, 146]]), C.orange, 5)}${paper(blob(r, 120, 106, 70, 10, 13), C.ink, 0)}${paper(blob(r, 120, 48, 13, 19, 9), C.sun, 4)}<path d="M120 76V96" stroke="${C.cream}" stroke-width="4" stroke-dasharray="6 6"/>`;
   $("#h3").innerHTML = `${paper(poly([[186, 14], [412, 10], [414, 228], [184, 232]]), C.sky, 6)}${paper(blob(r, 330, 78, 34, 34, 14), C.sun, 4)}<path d="M299 12V230M186 122H413" stroke="${C.cream}" stroke-width="11"/><path d="M186 14L412 10L414 228L184 232Z" fill="none" stroke="${C.cream}" stroke-width="13"/>${paper(poly([[164, 226], [420, 220], [420, 250], [162, 252]]), C.cream, 5)}<g transform="translate(236 226) scale(.6)">${plant(27, "sky").svg}</g>${paper(poly([[204, 190], [270, 188], [262, 226], [212, 228]]), C.red, 4)}<g transform="translate(66 178)">${paper(poly([[-44, -28], [44, -32], [50, 68], [-50, 72]]), C.blue, 6)}${paper(poly([[42, 6], [98, -40], [108, -28], [46, 40]]), C.blue, 4)}<path d="M-44 -8C-84 -14 -84 50 -48 48" fill="none" stroke="${C.blue}" stroke-width="12"/></g>`;
 })();
+/* ---------- the edges: each sheet is cut along the top. The pieces stand up one after another, stir as you scroll and lean away from the pointer ---------- */
+const BASE = 100;
+const CUTS = {
+  bumps: (r, W) => { const n = Math.max(4, Math.round(W / 118)), w = W / n; return Array.from({ length: n + 1 }, (_, i) => ({ x: i * w + r.in(-6, 6), fill: C.cream, soft: .3, d: blob(r, 0, 4, w * r.in(.58, .66), r.in(24, 38), 16, .035) })); },
+  grass: (r, W) => { const L = [], row = (gap, lo, hi, fill, w) => { for (let x = -6; x < W + 10; x += gap * r.in(.8, 1.2)) L.push({ x, fill, soft: 1, d: finger(r, 0, 12, -Math.PI / 2 + r.in(-.2, .2), r.in(lo, hi) + 12, w * r.in(.85, 1.2)) }); }; row(32, 46, 88, C.mint, 8); row(17, 22, 66, C.green, 7.5); return L; },
+  teeth: (r, W) => { const n = Math.max(8, Math.round(W / 46)), w = W / n; return Array.from({ length: n + 1 }, (_, i) => ({ x: i * w, fill: C.green, soft: .45, d: poly([[-w * .62, 12], [-w * .5, r.in(-2, 1)], [r.in(-4, 4), -r.in(22, 34)], [w * .5, r.in(-2, 1)], [w * .62, 12]]) })); },
+};
+const rims = [["#shop", "bumps", 31], [".how", "grass", 32], [".how", "teeth", 33]].map(([to, cut, seed]) => { const el = document.createElement("canvas"); el.className = cut === "teeth" ? "rim down" : "rim"; el.setAttribute("aria-hidden", "true"); $(to).prepend(el); return { el, cut, seed, sky: cut === "teeth" ? -1 : 1, pen: el.getContext("2d"), on: false, up: 0, bits: [] }; });
+let stir = 0, stirred = 0;
+const trim = (q) => { // cut to the width of the window
+  const W = q.el.clientWidth, D = Math.min(2, devicePixelRatio || 1); q.el.width = W * D; q.el.height = 112 * D; q.D = D; q.W = W; if (q.cut === "grass") { const r = dice(9), n = Math.ceil(W / 64), L = [[-4, 114]]; for (let i = 0; i <= n; i++) L.push([(i / n) * W, BASE - r.in(4, 11)]); q.turf = new Path2D(poly([...L, [W + 4, 114]])); } if (q.cut === "teeth") q.turf = new Path2D(`M0 ${BASE + 1}H${W}V114H0Z`); // the strip that hides where the pieces are glued
+  q.bits = CUTS[q.cut](dice(q.seed), W).map((b, i) => ({ ...b, d: new Path2D(b.d), k: still || q.up ? 1 : 0, kv: 0, a: 0, av: 0, wait: (b.x / W) * .55 + (i % 3) * .04, give: .7 + ((i * 37) % 10) / 16 })); glue(q);
+};
+const glue = ({ pen, D, bits, W, turf, sky }) => {
+  pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, W * D, 112 * D);
+  for (const b of bits) { if (b.k < .01) continue; const c = Math.cos(b.a) * D, s = Math.sin(b.a) * D, put = (x, y, fill) => { pen.setTransform(c, s, -s * b.k, c * b.k, (b.x + x) * D, (BASE + y * sky) * D); pen.fillStyle = fill; pen.fill(b.d); }; put(5, 6, "#211c4217"); put(1.6, 2.6, "#211c4233"); put(-1, -1.2, "#ffffff8c"); put(0, 0, b.fill); }
+  if (turf) { pen.setTransform(D, 0, 0, D, 0, 0); pen.fillStyle = C.green; pen.fill(turf); }
+};
+const sway = (now) => {
+  const dt = Math.min(.032, (now - stirred) / 1000 || .016); stirred = now; let busy = 0;
+  for (const q of rims) { if (!q.on) continue; q.up += dt; for (const b of q.bits) { if (q.up < b.wait) { busy = 1; continue; } b.kv += ((1 - b.k) * 170 - b.kv * 15) * dt; b.k += b.kv * dt; b.av += (-b.a * 90 * b.give - b.av * 7) * dt; b.a += b.av * dt; busy = Math.max(busy, Math.abs(b.kv), Math.abs(b.av), Math.abs(1 - b.k) * 9, Math.abs(b.a) * 9); } glue(q); }
+  stir = busy > .02 ? requestAnimationFrame(sway) : 0;
+};
+const wake = () => { if (!still && !stir && rims.some((q) => q.on)) { stirred = performance.now(); stir = requestAnimationFrame(sway); } };
+const near = new IntersectionObserver((es) => { es.forEach((e) => (rims.find((q) => q.el === e.target).on = e.isIntersecting)); wake(); }, { rootMargin: "0px 0px -6% 0px" }); rims.forEach((q) => { trim(q); near.observe(q.el); });
+let rode = scrollY, bx = 0, by = 0;
+addEventListener("scroll", () => { const d = Math.max(-60, Math.min(60, scrollY - rode)); rode = scrollY; for (const q of rims) if (q.on) q.bits.forEach((b) => { b.av += d * .012 * b.soft * b.give * (Math.sin(b.x / 90) + .4); b.kv -= Math.abs(d) * .006 * b.give; }); wake(); }, { passive: true });
+addEventListener("pointermove", (e) => { const dx = e.clientX - bx; bx = e.clientX; by = e.clientY; if (still || e.pointerType !== "mouse" || Math.abs(dx) > 200) return; for (const q of rims) { if (!q.on) continue; const y = by - q.el.getBoundingClientRect().top; if (y < -10 || y > 130) continue; for (const b of q.bits) { const f = Math.abs(b.x - bx); if (f < 90) b.av += Math.max(-24, Math.min(24, dx)) * .05 * b.soft * (1 - f / 90); } wake(); } });
+addEventListener("resize", () => rims.forEach((q) => { if (q.el.clientWidth !== q.W) trim(q); }));
+/* under the page: a second bed, which grows as you uncover it */
+const late = () => {
+  const foot = $(".foot"), W = foot.clientWidth, H = foot.clientHeight, r = dice(44), n = small() ? 4 : 9, top = H - 76, L = Array.from({ length: 17 }, (_, i) => [(i / 16) * W, top + r.in(-5, 5)]), kinds = ["suns", "tulip", "frond", "star", "fan", "daisy", "suns", "tulip", "star"], s = (H - 130) / 470;
+  $("#last").innerHTML = kinds.slice(0, n).map((kind, i) => `<g style="--d:${i * 90}ms" transform="translate(${r1(((i + .5) / n) * W + r.in(-12, 12))} ${r1(top + 10)}) scale(${r1(s * r.in(.82, 1.08) * 100) / 100})">${plant(find(kind, 300 + i * 23, "sun"), "sun").svg}</g>`).join("") + paper(poly([[-20, H + 20], ...L, [W + 20, H + 20]]), C.blue, -4);
+};
+if (still) late(); else new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); late(); late.did = true; } }, { rootMargin: "0px 0px -12% 0px" }).observe(rims[2].el);
+let broad = innerWidth; addEventListener("resize", () => { if (innerWidth !== broad && (still || late.did)) late(); broad = innerWidth; });
+{ const foot = $(".foot"); foot.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) scrollTo(0, document.documentElement.scrollHeight); }); } // it lies under the page, so tabbing to it lifts the page
 /* a fine grain, drawn once */
 { const t = document.createElement("canvas"); t.width = t.height = 192; const q = t.getContext("2d"), im = q.createImageData(192, 192); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random(); im.data[i] = im.data[i + 1] = im.data[i + 2] = v > .5 ? 255 : 0; im.data[i + 3] = Math.abs(v - .5) * 34; } q.putImageData(im, 0, 0); document.documentElement.style.setProperty("--grain", `url(${t.toDataURL()})`); }
 </script>

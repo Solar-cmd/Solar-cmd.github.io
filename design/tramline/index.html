@@ -39,15 +39,18 @@ input[type=range]::-moz-range-track { height: 12px; background: linear-gradient(
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 32px; margin-top: -10px; background: var(--ink); border: 0; border-radius: 0; }
 input[type=range]::-moz-range-thumb { width: 16px; height: 32px; background: var(--ink); border: 0; border-radius: 0; }
 
+/* the edge between two sections, laid as track */
+.rim { width: 100%; height: 136px; overflow: hidden; } .rim.back { transform: scaleX(-1); }
+
 /* tester */
-.tester { background: #f4f1ea; padding: 96px var(--edge); }
+.tester { background: #f4f1ea; padding: 56px var(--edge) 72px; }
 .tester label { display: block; font-weight: 500; margin-bottom: 8px; }
 .tester input { width: 100%; max-width: 560px; height: 56px; font: 500 24px/1 "Familjen Grotesk", sans-serif; color: inherit; background: none; border: 0; border-bottom: 3px solid var(--ink); padding: 0; border-radius: 0; outline-offset: 8px; }
 .set { margin-top: 64px; display: grid; gap: clamp(20px, 3vw, 44px); min-height: 120px; }
 .set svg { width: 100%; }
 
 /* glyphs */
-.glyphs { background: var(--ink); color: var(--ground); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; padding: 96px var(--edge); align-items: start; }
+.glyphs { background: var(--ink); color: var(--ground); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; padding: 56px var(--edge) 72px; align-items: start; }
 .plate { position: sticky; top: 48px; }
 .plate svg { width: 100%; height: min(74svh, 760px); margin-top: 32px; }
 .case { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid #4d4319; border-left: 1px solid #4d4319; list-style: none; padding: 0; }
@@ -57,7 +60,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 32px; background: var
 .case button:focus-visible { outline-offset: -6px; }
 
 /* posters */
-.posters { padding: 96px var(--edge) 128px; background: #f4f1ea; }
+.posters { padding: 56px var(--edge) 72px; background: #f4f1ea; }
 .wall { display: grid; grid-template-columns: 5fr 4fr 3fr; gap: 24px; margin-top: 48px; align-items: end; }
 .poster { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 24px; overflow: hidden; cursor: ew-resize; touch-action: pan-y; }
 .poster p { font-weight: 500; font-size: 15px; line-height: 20px; max-width: 18em; }
@@ -65,13 +68,15 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 32px; background: var
 .p1 { background: #cf2d14; color: #fff1ec; aspect-ratio: 3 / 4.35; }
 .p2 { background: #1b3fd1; color: #fff; aspect-ratio: 3 / 4.5; }
 .p3 { background: #0c4a33; color: #b8f0c8; aspect-ratio: 1 / 2.25; }
-.foot { display: flex; flex-wrap: wrap; gap: 16px 32px; padding: 32px var(--edge); font-weight: 500; }
+/* the footer lies still under the page, and the page lifts off it */
+.hero, main { position: relative; z-index: 1; } .hero { background: var(--ground); }
+.foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 32px; padding: 24px var(--edge) 32px; font-weight: 500; --g: #ffcf1a; } .last { width: 100%; display: grid; gap: 16px; } .last svg { width: 100%; max-height: 44svh; }
 .foot :last-child { margin-left: auto; }
 @media (max-width: 820px) {
   .nav { gap: 20px; } .nav .by { display: none; }
   .deck, .glyphs { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .dials { gap: 20px; } .dial label { font-size: 15px; }
-  .tester, .glyphs, .posters { padding-top: 64px; padding-bottom: 64px; }
+  .tester, .glyphs, .posters { padding-top: 40px; padding-bottom: 48px; } .posters { padding-bottom: 64px; }
   .plate { position: static; } .plate svg { height: 260px; margin-top: 32px; }
   .case { grid-template-columns: repeat(4, 1fr); }
   .wall { grid-template-columns: 1fr 1fr; gap: 16px; } .p1 { grid-column: 1 / -1; } .p2, .p3 { aspect-ratio: auto; } .p3 { grid-column: 2; } .poster { padding: 16px; }
@@ -95,15 +100,18 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 32px; background: var
   </div>
 </section>
 <main>
+  <svg class="rim" style="background:#ffcf1a;color:#f4f1ea;--rail:#151310" aria-hidden="true"></svg>
   <section class="tester" id="tester">
     <label for="say">Set your own words</label>
     <input id="say" maxlength="36" value="Next stop harbor" autocomplete="off" spellcheck="false">
     <div class="set" id="set" role="img"></div>
   </section>
+  <svg class="rim back" style="background:#f4f1ea;color:#151310;--rail:#151310" aria-hidden="true"></svg>
   <section class="glyphs" id="glyphs">
     <div class="plate"><h2>Every letter is one line, redrawn</h2><div id="big"></div></div>
     <ul class="case" id="case"></ul>
   </section>
+  <svg class="rim" style="background:#151310;color:#f4f1ea;--rail:#ffcf1a" aria-hidden="true"></svg>
   <section class="posters" id="posters">
     <h2>In use</h2>
     <div class="wall">
@@ -112,8 +120,9 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 32px; background: var
       <div class="poster p3" data-text="U|P" data-w="170" data-t="56" data-n="4"><p>Platform 2</p></div>
     </div>
   </section>
+  <svg class="rim lift" style="color:#f4f1ea;--rail:#151310" aria-hidden="true"></svg>
 </main>
-<footer class="foot"><span>Tramline</span><a href="../../index.html#design">Back to projects</a></footer>
+<footer class="foot"><div class="last" id="last" role="img" aria-label="Last stop"></div><span>Tramline</span><a href="../../index.html#design">Back to projects</a></footer>
 <script>
 /* Letters are lines on a box w wide and 200 high. A third number is that corner's radius; without one it turns as wide as it can. */
 const H = 200, M = 100;
@@ -210,11 +219,12 @@ const now = { w: 64, t: 42, n: 5 }, word = $("#word"), narrow = matchMedia("(max
 word.style.setProperty("--g", "#ffcf1a");
 const draw = () => {
   word.innerHTML = (narrow.matches ? ["TRAM", "LINE"] : ["TRAMLINE"]).map((s) => set(s, now)).join('<i style="height:20px"></i>');
+  $("#last").innerHTML = (narrow.matches ? ["LAST", "STOP"] : ["LAST STOP"]).map((s) => set(s, { ...now, w: 88 })).join("");
   for (const k of ["n", "w", "t"]) { $("#" + k).value = now[k]; $("#" + k + "o").textContent = Math.round(now[k]); }
 };
 let queued = 0;
 const later = (fn) => { cancelAnimationFrame(queued); queued = requestAnimationFrame(fn); };
-["n", "w", "t"].forEach((k) => $("#" + k).addEventListener("input", (e) => { now[k] = +e.target.value; later(() => { draw(); type(); }); }));
+["n", "w", "t"].forEach((k) => $("#" + k).addEventListener("input", (e) => { now[k] = +e.target.value; later(() => { draw(); type(); rerail(); }); }));
 let grab = null;
 word.addEventListener("pointerdown", (e) => { grab = { x: e.clientX, y: e.clientY, ...now }; word.setPointerCapture(e.pointerId); });
 word.addEventListener("pointermove", (e) => {
@@ -272,7 +282,21 @@ document.querySelectorAll(".poster").forEach((p) => {
   p.addEventListener("pointerleave", () => paint(was = o.n));
   paint(o.n); p.append(art);
 });
-draw(); type();
+/* ---------- the edges: a bundle of track steps down between two sections, and the step runs along as you scroll. It has as many tracks as the slider says ---------- */
+const rims = [...document.querySelectorAll(".rim")].map((el) => { el.innerHTML = `<path style="fill:currentColor"/><path stroke="var(--rail)" stroke-width="4"/>`; return { el, x: 0, on: false, lift: el.matches(".lift") }; });
+let riding = 0, rode = 0;
+const goal = (r) => { const b = r.el.getBoundingClientRect(), k = still ? .8 : Math.max(0, Math.min(1, (innerHeight - b.top) / (innerHeight * .85))); return -70 + (innerWidth * .74 + 70) * k; };
+const rail = (r) => { // each track is the same line moved out by eight, so the two bends stay parallel
+  const line = (o) => `M-4 ${60 - o}H${f1(r.x - 10)}a${10 + o} ${10 + o} 0 0 1 ${10 + o} ${10 + o}a${62 - o} ${62 - o} 0 0 0 ${62 - o} ${62 - o}H${innerWidth + 4}`;
+  const [bed, tracks] = r.el.children; bed.setAttribute("d", line(0) + (r.lift ? "V-4H-4Z" : "V140H-4Z")); tracks.setAttribute("d", Array.from({ length: now.n }, (_, i) => line(8 * i + 8)).join(""));
+};
+const ride = (t) => { const e = 1 - Math.exp(-Math.min(.05, (t - rode) / 1000) * 7); rode = t; let far = 0; for (const r of rims) if (r.on) { const d = goal(r) - r.x; r.x += d * e; far = Math.max(far, Math.abs(d)); rail(r); } riding = far > .4 ? requestAnimationFrame(ride) : 0; };
+const roll = () => { if (still) return; if (!riding && rims.some((r) => r.on)) { rode = performance.now(); riding = requestAnimationFrame(ride); } };
+const rerail = () => rims.forEach((r) => { if (still || !r.on) r.x = goal(r); rail(r); });
+const near = new IntersectionObserver((es) => { es.forEach((e) => (rims.find((r) => r.el === e.target).on = e.isIntersecting)); roll(); }); rims.forEach((r) => near.observe(r.el));
+addEventListener("scroll", roll, { passive: true }); addEventListener("resize", rerail);
+draw(); type(); rerail();
+{ const foot = $(".foot"); foot.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) scrollTo(0, document.documentElement.scrollHeight); }); } // it lies under the page, so tabbing to it lifts the page
 /* on load the tracks are laid once, one after another */
 if (!still) { now.n = 1; draw(); let k = 1; const lay = setInterval(() => { if (grab || k >= 5) return clearInterval(lay); now.n = ++k; draw(); }, 130); }
 </script>
