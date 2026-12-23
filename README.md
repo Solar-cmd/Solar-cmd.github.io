@@ -1,16 +1,27 @@
-## Hi there 👋
+# Aspen Wang, projects
 
-<!--
-**Solar-cmd/Solar-cmd** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Open `index.html`, or host this folder anywhere. There is nothing to build or install.
 
-Here are some ideas to get you started:
+## Change things
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+- **Name:** the `<h1>` in `index.html`. The big lettering is drawn from it. Also change the nav, footer and `<title>`.
+- **Bio:** the line under the `<h1>` in `index.html`, and the `<meta name="description">`.
+- **Email:** the footer in `index.html`. The address appears in the button, its `aria-label` and the `mailto:` link.
+- **Projects:** each `<article class="slot">` in `index.html` is one project: a link, a name, a language and a line about it.
+  Add or remove slots freely; the ring, frames and counter follow. `data-art` picks the drawing from `js/projects.js`.
+  A slot can also hold just a linked picture: `<article class="slot"><a href="https://example.com"><img src="shots/example.jpg" alt="Example home page"></a></article>`.
+  Slots are 8:5, and about 3:4 on phones.
+
+## Files
+
+- `js/sky.js`: the edge-orbit background, plus its ripples and pointer light
+- `js/glyphs.js`: every loose character, from load-in log to name to sphere to frames
+- `js/carousel.js`: the ring, dragging and keys
+- `js/projects.js`: the drawing in each slot
+- `js/ui.js`: brackets, email, footer line
+- `js/boot.js`: the load-in log, which counts the real page
+- `js/main.js`: load-in, scroll timeline, the loop
+
+## Credits
+
+ASCII pieces, block lettering and player: [ascii.rest](https://ascii.rest) by bas3line, MIT, kept in `vendor/`.

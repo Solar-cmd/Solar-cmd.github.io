@@ -1,0 +1,160 @@
+/* Colours are edge-orbit's own: night navy, cold ice, one sunrise orange. */
+:root {
+  --ground: #04060c;
+  --ice: #e6edfb;
+  --mid: #9db4dd;
+  --dim: #7089bb;
+  --line: #2f4674;
+  --sun: #f38020;
+
+  --edge: 48px; /* spacing is in steps of 4; type is 15, 20, 32 and 48 */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--ground);
+  color: var(--mid);
+  font: 400 15px/24px var(--mono);
+  font-variant-ligatures: none;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+body { margin: 0; overflow-x: clip; }
+h1, h2, h3, p, pre { margin: 0; font: inherit; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+::selection { background: var(--sun); color: var(--ground); }
+:focus-visible { outline: 1px dashed var(--sun); outline-offset: 6px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: fixed; z-index: 9; top: 12px; left: 12px; padding: 8px 12px; background: var(--ice); color: var(--ground); transform: translateY(-80px); }
+.skip:focus { transform: none; }
+
+/* ---------- drawing layers ---------- */
+#sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+#sky canvas { position: absolute; top: 0; left: 0; will-change: transform; }
+#glyphs { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+#boot {
+  position: fixed; z-index: 4; left: var(--edge); top: 50%; transform: translateY(-50%);
+  font-size: min(15px, calc((100vw - 2 * var(--edge)) / 44 / .602));
+  line-height: 24px; color: var(--dim); pointer-events: none;
+}
+#boot:empty { display: none; }
+
+/* ---------- keys: every link and button in the chrome ---------- */
+.key { position: relative; display: inline-flex; padding: 8px 12px; color: var(--mid); white-space: pre; user-select: none; }
+.key .l, .key .r { color: var(--dim); }
+.key:hover, .key:focus-visible { color: var(--ice); }
+.key:hover :is(.l, .r), .key:focus-visible :is(.l, .r) { color: var(--sun); }
+
+/* ---------- nav ---------- */
+.nav {
+  position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 16px calc(var(--edge) - 12px) 16px var(--edge);
+}
+/* once the page itself scrolls under the nav, it gets ground to stand on */
+.nav::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -20px; background: linear-gradient(var(--ground) 70%, transparent); opacity: 0; transition: opacity .3s var(--ease); pointer-events: none; }
+.below .nav::before { opacity: 1; }
+.nav-name { color: var(--ice); opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility .3s; }
+.nav-name.on { opacity: 1; visibility: visible; }
+.nav nav { display: flex; }
+.js .nav { opacity: 0; transition: opacity .5s var(--ease); }
+.js.ready .nav { opacity: 1; }
+
+/* ---------- hero ---------- */
+.runway { height: 400vh; height: 400svh; }
+.hero { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 120px var(--edge) 32px; overflow: hidden; touch-action: pan-y; }
+.hero h1 { font-size: 64px; line-height: 1.1; color: var(--ice); overflow: hidden; }
+.lede { margin-top: 32px; font-size: 20px; line-height: 28px; color: var(--ice); text-wrap: pretty; }
+.cue, .hint { position: absolute; bottom: 32px; left: var(--edge); }
+.cue { color: var(--dim); }
+.hint { left: 50%; transform: translateX(-50%); opacity: 0; color: var(--mid); transition: opacity .3s var(--ease); }
+.hint.on { opacity: 1; }
+/* With script on, these are drawn as loose characters on #glyphs; the text stays for readers and search. */
+.js .hero h1, .js [data-glyphs] { color: transparent; user-select: none; }
+.hero.grab { cursor: grab; }
+.dragging, .dragging * { cursor: grabbing !important; user-select: none; }
+
+/* ---------- websites ---------- */
+.work {
+  position: relative; z-index: 2; margin-top: -60vh; margin-top: -60svh;
+  min-height: 100vh; min-height: 100svh; padding: 96px var(--edge) 48px;
+  display: flex; flex-direction: column;
+}
+.work h2, .footer h2 { font-size: 32px; line-height: 40px; color: var(--ice); }
+.stage {
+  flex: 1; min-height: 440px; margin: 0 calc(var(--edge) * -1); position: relative;
+  perspective: 1500px; cursor: grab; touch-action: pan-y; overflow: hidden; outline-offset: -8px;
+}
+.ring { position: absolute; left: 50%; top: 42%; width: 0; height: 0; transform-style: preserve-3d; }
+.slot { position: absolute; background: var(--ground); overflow: hidden; user-select: none; }
+.slot > * { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.slot > .project { display: flex; flex-direction: column; padding: 32px 32px 24px; color: var(--mid); outline-offset: -12px; }
+.art { flex: 1; min-height: 0; margin-bottom: 16px; container-type: size; }
+/* the drawings are 32 characters by 7, as big as fits */
+.art pre { font-size: min(28px, calc(100cqw / 32 / .603), calc(100cqh / 7 / 1.2)); line-height: 1.2; color: var(--mid); }
+.art .ice { color: var(--ice); } .art .dim { color: var(--dim); } .art .sun { color: var(--sun); }
+.project-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0 16px; }
+.project h3 { font-size: 20px; line-height: 28px; color: var(--ice); }
+.kind { flex: none; min-width: 9ch; text-align: right; color: var(--dim); }
+.project p { margin-top: 4px; text-wrap: pretty; }
+.controls { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.count { min-width: 8ch; text-align: center; font-variant-numeric: tabular-nums; }
+.count-now { display: inline-block; color: var(--ice); }
+[data-pause] { min-width: calc(7ch + 24px); justify-content: center; }
+
+/* ---------- footer ---------- */
+.footer { position: relative; z-index: 4; background: var(--ground); padding: 0 var(--edge) 24px; }
+.string { height: 48px; margin: 0 calc(var(--edge) * -1); display: flex; align-items: center; overflow: hidden; white-space: pre; color: var(--line); transform: translateY(-24px); }
+.string i { font-style: normal; flex: none; }
+.footer-row { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.footer-main { text-align: right; }
+.email { font-size: 48px; line-height: 64px; color: var(--ice); white-space: pre; text-align: right; }
+.email i { font-style: normal; display: inline-block; }
+.footer-keys { display: flex; justify-content: flex-end; margin: 8px -12px 0 0; }
+.footer-end { margin-top: 64px; color: var(--dim); }
+.footer-end .key { margin-right: -12px; }
+
+@media (max-width: 1080px) {
+  :root { --edge: 32px; }
+  .email { font-size: 32px; line-height: 40px; }
+}
+@media (max-height: 760px) {
+  .hero { padding-top: 88px; }
+}
+@media (max-width: 720px) {
+  :root { --edge: 20px; }
+  .nav { gap: 8px; padding-right: calc(var(--edge) - 8px); }
+  .key { padding: 12px 8px; }
+  .hero { padding-top: 112px; }
+  .work { min-height: 0; padding-bottom: 56px; }
+  .stage { flex: none; min-height: 0; height: 140vw; max-height: 620px; }
+  .slot > .project { padding: 24px 16px 16px; }
+  .project-head { flex-wrap: wrap; }
+  .kind { min-width: 0; }
+  .email { font-size: 20px; line-height: 28px; padding: 8px 0; text-align: left; }
+  .footer-row:not(.footer-end) { flex-direction: column; gap: 16px; }
+  .footer-main { text-align: left; }
+  .footer-keys { justify-content: flex-start; margin: 0 0 0 -8px; }
+  .footer-end .key { margin-right: -8px; }
+}
+@media (max-width: 360px) {
+  .kind { display: none; }
+  .project h3 { font-size: 15px; line-height: 24px; }
+}
+@media (max-width: 340px) {
+  .nav { justify-content: flex-end; }
+  .nav-name { display: none; }
+}
+
+/* ---------- a still version for people who ask for less motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .runway { height: 100vh; height: 100svh; }
+  .cue { display: none; }
+  .work { margin-top: 0; }
+  *, *::before, *::after { transition: none !important; }
+}
