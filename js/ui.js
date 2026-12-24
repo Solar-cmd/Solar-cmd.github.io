@@ -1,5 +1,5 @@
 /* The small stuff: keys that open as you approach, text that retypes itself, an email
-   address you can brush, and a footer line you can pluck. */
+   address that copies itself, and a footer line you can pluck. */
 (() => {
   const NOISE = "#%&$@*+=/<>?{}";
   const $ = (s, el = document) => el.querySelector(s);
@@ -62,34 +62,12 @@
 
   /* ---------- the email address ---------- */
   const email = $(".email"), address = email.textContent.trim(), said = $("[role=status]");
-  let letters = [], back = 0;
-  const spell = (text) => {
-    email.innerHTML = "";
-    letters = [...text].map((c) => {
-      const el = document.createElement("i");
-      el.textContent = c;
-      email.append(el);
-      return { el, c, y: 0, v: 0 };
-    });
-  };
-  spell(address);
+  let back = 0;
   const say = (text, then) => {
     clearTimeout(back);
-    const n = letters.length;
-    spell(text.length < n && innerWidth > 720 ? text.padStart(n) : text.padEnd(n));
-    letters.forEach((l, i) => {
-      if (UI.still) return;
-      l.v = -260 - i * 3;
-      const c = l.c;
-      if (c === " ") return;
-      let left = 2 + Math.floor(i / 3);
-      const tick = () => {
-        l.el.textContent = left-- > 0 ? NOISE[Math.floor(Math.random() * NOISE.length)] : c;
-        if (left >= 0) setTimeout(tick, 32);
-      };
-      tick();
-    });
     if (then) back = setTimeout(then, 1700);
+    if (!UI.still) return Glyphs.say(text === address ? "" : text);
+    email.textContent = text;
   };
   const copy = async () => {
     let ok = true;
@@ -121,6 +99,8 @@
     beads = [probe];
     for (let i = 1; i < n; i++) { const b = probe.cloneNode(true); string.append(b); beads.push(b); }
   };
+  // a key that has the focus is no use under the page, so the page lifts off it
+  foot.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible") && foot.getBoundingClientRect().top > 1) scrollTo({ top: document.documentElement.scrollHeight }); });
   addEventListener("pointermove", (e) => {
     if (UI.still) return;
     const y = foot.getBoundingClientRect().top;
@@ -153,6 +133,8 @@
   UI.resize = layString;
   UI.setStill = (still) => {
     UI.still = still;
+    email.classList.toggle("drawn", !still);
+    email.style.cssText = "";
     pause.hidden = still;
     pause.style.display = still ? "none" : "";
   };
@@ -176,21 +158,6 @@
         k.l.style.transform = `translateX(${-g}px)`;
         k.r.style.transform = `translateX(${g}px)`;
       }
-    }
-    const box = email.getBoundingClientRect();
-    if (box.top < innerHeight && box.bottom > 0) {
-      const w = box.width / letters.length, over = mouse.on && mouse.y > box.top - 30 && mouse.y < box.bottom + 30;
-      letters.forEach((l, i) => {
-        const d = Math.abs(box.left + (i + 0.5) * w - mouse.x), want = over ? -14 * Math.exp(-((d / 46) ** 2)) : 0;
-        l.v += ((want - l.y) * 340 - l.v * 17) * dt;
-        l.y += l.v * dt;
-        const y = Math.abs(l.y) < 0.1 && Math.abs(l.v) < 1 ? 0 : l.y;
-        if (y !== l.was) {
-          l.was = y;
-          l.el.style.transform = y ? `translateY(${y.toFixed(1)}px)` : "";
-          l.el.style.color = y < -7 ? "var(--sun)" : "";
-        }
-      });
     }
   };
 })();

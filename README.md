@@ -25,7 +25,7 @@ Open `index.html`, or host this folder anywhere. There is nothing to build or in
 - `js/glyphs.js`: every loose character, from load-in log to name to sphere to frames
 - `js/carousel.js`: the ring, dragging and keys
 - `js/projects.js`: the drawing or picture in each slot, and the [Code] / [Design] switch
-- `design/`: the six design sites, the 3D sources behind their pictures in `source/`, and `DIRECTIONS.md` with the thinking behind each
+- `design/`: the seven design sites, the 3D sources behind their pictures in `source/`, and `DIRECTIONS.md` with the thinking behind each
 - `js/ui.js`: brackets, email, footer line
 - `js/boot.js`: the load-in log, which counts the real page
 - `js/demos.js`: the working demo behind each card, fetched the first time a card is tapped

@@ -17,16 +17,16 @@
     hover: -1, front: 0, paused: false, live: false, still: false,
 
     /* Show one set of slots: "code" or "design". The caller lays everything out again after it. */
-    use(set) {
+    use(set, from = 0) {
       this.set = set;
       this.slots = slots = all.filter((slot) => slot.dataset.set === set);
       this.n = n = slots.length;
       STEP = (Math.PI * 2) / n;
       front = this.hover = -1;
-      this.front = 0;
+      this.front = from;
       target = null;
       vel = held = 0;
-      this.rot = 0;
+      this.rot = -from * STEP;
       all.forEach((slot) => { slot.hidden = slot.dataset.set !== set; });
       document.querySelector(".count-all").textContent = n;
       slots.forEach((slot, i) => {
@@ -37,6 +37,8 @@
     },
     /* come round to the first slot from a little way off */
     enter() { if (!this.still) { this.rot = -STEP * 1.4; target = 0; } },
+    /* straight to one slot, with no turning */
+    show(i) { target = null; vel = held = 0; this.rot = -i * STEP; },
 
     get moving() { return !!drag || target !== null || Math.abs(wantX - leanX) + Math.abs(wantY - leanY) > 0.01; },
     /* where the stage is on the page */

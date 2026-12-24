@@ -1,5 +1,5 @@
 /* Every loose character on the page. One set of glyphs plays all the parts:
-     boot log -> name and hero text -> spinning sphere -> frames round the slots
+     boot log -> name and hero text -> spinning sphere -> frames round the slots -> the email address
    Each glyph knows its place in all of them, and the scroll position decides how far
    along it is, so scrolling back up puts everything back where it was. */
 (() => {
@@ -184,6 +184,39 @@
     Glyphs.word = cells.length ? { left: x0, right: x0 + cols * cw, top: y0, bottom: y0 + rows * ch } : null;
   };
 
+  /* The email address under the page, in the same letters. The block font has no @, so it gets one here. */
+  const AT = ["  ▓▓▓▓▓▓▓▓╗  ", "▓▓╔═══════▓▓╗", "▓▓║ ▓▓▓▓▓▓▓▓║", "▓▓║ ▓▓╔═▓▓▓▓║", "▓▓║ ▓▓▓▓▓▓▓▓║", "╚═▓▓▓▓▓▓╗═══╝"];
+  letters.set("slim@", { cols: 13, rows: 6, cells: AT.flatMap((row, y) => [...row].map((c, x) => ({ x, y, ch: c === "▓" ? "@" : c, ink: c === "▓" ? INK.ice : INK.deep })).filter((c) => c.ch !== " ")) });
+  let mail = [], told = "";
+  const layMail = () => {
+    const key = document.querySelector(".email"), text = told || key.textContent.trim();
+    if (Glyphs.still) return;
+    const wide = key.parentElement.clientWidth, parts2 = text.split(/(?=@)/);
+    const lines = told ? [text] : vw >= 1080 ? [text] : vw >= 640 ? parts2 : text.split(/(?<=\.)(?=a)|(?=@)|(?=\.com)/);
+    const rows = lines.map((line) => {
+      const cells = [];
+      let x = 0;
+      for (const letter of line) { const b = blockLetter(letter, "slim"); if (!b) continue; for (const c of b.cells) cells.push({ ...c, x: x + c.x }); x += b.cols + 1; }
+      return { cells, cols: x - 1 };
+    });
+    if (!told) {
+      mail.cw = Math.min(wide / Math.max(...rows.map((r) => r.cols)), 9, (vh * 0.42) / (rows.length * 6 * 1.9));
+      key.style.width = Math.max(...rows.map((r) => r.cols)) * mail.cw + "px";
+      key.style.height = rows.length * 6 * mail.cw * 1.9 + "px";
+    }
+    const cw = mail.cw, ch = cw * 1.9;
+    const seats = rows.flatMap((r, i) => r.cells.map((c) => ({ x: (c.x + 0.5) * cw, y: (i * 6 + c.y + 0.5) * ch, ch: c.ch, ink: c.ink, size: cw / 0.602 })));
+    // the characters on the frames go first; a phone needs a few of the spare ones too
+    const free = parts.map((p, i) => i).sort((a, b) => !parts[a].f - !parts[b].f || parts[a].seed - parts[b].seed);
+    for (const p of parts) p.m = null;
+    seats.forEach((s, k) => {
+      const p = parts[free[k]];
+      if (!p) return;
+      p.m = p.mc = s;
+      if (p.mk < 0.02) { p.mx = s.x; p.my = s.y; }
+    });
+  };
+
   /* ---------- the cast ---------- */
   const cast = () => {
     const rnd = random(11);
@@ -214,11 +247,14 @@
         a1: rnd() * TAU, a2: rnd() * TAU, seed: rnd(),
         ox: 0, oy: 0, vx: 0, vy: 0, heat: 0,
         w: null, wc: null, wk: 0, wx: 0, wy: 0,
+        m: null, mc: null, mk: 0, mx: 0, my: 0, d3: rnd(),
         boot: was ? was.boot : null,
       };
     });
     line = deal;
     if (word) layWord();
+    layMail();
+    for (const p of parts) p.mk = p.m ? 1 : 0;
   };
 
   /* ---------- state the rest of the page can push on ---------- */
@@ -361,10 +397,17 @@
       spin.vp = clamp(spin.vp - dy * 0.005, -3, 3);
     },
 
-    /* p1: hero to sphere, p2: sphere to frames, both 0 to 1 */
-    draw(dt, p1, p2, framesVisible) {
+    /* Say something in place of the address for a moment, or "" to put it back. */
+    say(text) {
+      told = text.toLowerCase();
+      layMail();
+      for (const p of parts) if (p.mk > 0.5 || p.m) { p.vy -= 200 + p.seed * 500; p.vx += (p.seed - 0.5) * 300; p.heat = 1; }
+    },
+
+    /* p1: hero to sphere, p2: sphere to frames, up: the page lifting off the address, all 0 to 1. at: where the address is */
+    draw(dt, p1, p2, framesVisible, up = 0, at = null) {
       clock += dt;
-      const nothing = introAt === 0 || (p2 === 1 && !framesVisible);
+      const nothing = introAt === 0 || (p2 === 1 && !framesVisible && up === 0);
       if (nothing && blank) return;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -417,7 +460,7 @@
 
       const landed = p2 === 1; // every character is in a frame or gone, so the sphere no longer matters
       for (const p of parts) {
-        if (landed && !p.f) continue;
+        if (landed && !p.f && !(up > 0 && (p.m || p.mk > 0.01))) continue;
         // 1. the hero, arriving from the boot log
         let x = p.x, y = p.y, size = p.h ? p.h.size : 12, ink = p.h ? p.h.ink : INK.mid, alpha = p.h ? 1 : 0, ch = p.ch, squeeze = 1;
         let busy = 0;
@@ -506,9 +549,31 @@
           }
         }
 
+        // 4. the email address, as the page lifts off it
+        const k3 = up > 0 ? clamp(up * 1.5 - 0.1 - p.d3 * 0.4) : 0;
+        if (k3 > 0) {
+          p.mk += ((p.m ? 1 : 0) - p.mk) * (1 - Math.exp(-dt * (5 + p.seed * 7)));
+          const e = ease(k3), c = p.mc, lift = Math.sin(k3 * Math.PI);
+          if (c && p.mk > 0.01) {
+            const pull = 1 - Math.exp(-dt * 11);
+            p.mx += (c.x - p.mx) * pull;
+            p.my += (c.y - p.my) * pull;
+            x = mix(p.f ? x : at.left + p.x, at.left + p.mx, e) + Math.cos(p.a1 + k3 * 3) * lift * 120;
+            y = mix(p.f ? y : innerHeight + 40, at.top + p.my, e) + Math.sin(p.a1 + k3 * 3) * lift * 90;
+            size = mix(size, c.size, e);
+            squeeze = mix(squeeze, 1, e);
+            alpha = mix(alpha, p.mk, e);
+            if (k3 > 0.75) { ch = c.ch; ink = k3 < 0.97 ? INK.sun : c.ink; }
+            else if (k3 > 0.1) { ch = NOISE[Math.floor(k3 * 30 + p.seed * 97) % NOISE.length]; ink = INK.mid; }
+          } else {
+            y += e * vh * 0.3;
+            alpha *= 1 - e;
+          }
+        }
+
         // the pointer: brush characters aside, or hold to gather them
         const dx = x + p.ox - mouse.x, dy = y + p.oy - mouse.y, d2 = dx * dx + dy * dy;
-        const reach = k2 > 0.5 ? 34 : hold ? 300 : round ? 92 : 124, push = round ? 5200 : 7600;
+        const reach = k3 > 0.5 ? 64 : k2 > 0.5 ? 34 : hold ? 300 : round ? 92 : 124, push = round ? 5200 : 7600;
         if (mouse.on && busy === 0 && d2 < reach * reach) {
           const d = Math.sqrt(d2) || 1, f = 1 - d / reach;
           if (hold && k2 < 0.5) {
@@ -530,7 +595,7 @@
           if (Math.abs(p.ox) + Math.abs(p.oy) < 0.1 && Math.abs(p.vx) + Math.abs(p.vy) < 2) p.ox = p.oy = p.vx = p.vy = 0;
         }
         p.heat *= Math.exp(-dt * 3.2);
-        if (p.heat > 0.3 && k2 < 0.5 && ink !== INK.line && !(p.h && p.h.ink === INK.deep && k1 === 0)) ink = p.heat > 0.72 ? INK.gold : INK.sun;
+        if (p.heat > 0.3 && (k2 < 0.5 || k3 > 0.5) && ink !== INK.line && !(p.h && p.h.ink === INK.deep && k1 === 0)) ink = p.heat > 0.72 ? INK.gold : INK.sun;
 
         p.px = x + p.ox;
         p.py = y + p.oy;

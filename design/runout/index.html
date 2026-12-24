@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runout, a release kit for vinyl</title>
+<meta name="description" content="A concept site for a kit that sets up everything between the last mix and the pressing plant.">
+<meta name="theme-color" content="#f1eee7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23232320'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f1eee7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Host+Grotesk:wght@400;500&display=swap">
+<script>document.documentElement.className = matchMedia("(prefers-reduced-motion: reduce)").matches ? "js still" : "js moving"</script>
+<style>
+:root {
+  --bone: #f1eee7; --ink: #232320; --soft: #62605a; --line: #c9c6bd; --chip: #dddad1;
+  --pale: #f4f2ec; --dim: #a5a39b; --rule: #45443f; --key: #33322e; --led: #e0402f;
+  --edge: clamp(20px, 5.5vw, 80px); --ease: cubic-bezier(.2, .7, .1, 1);
+  --sans: "Host Grotesk", "Helvetica Neue", Arial, sans-serif; --mono: "Fragment Mono", ui-monospace, Menlo, monospace;
+  --knurl: conic-gradient(#43423d 25%, #131312 0 50%, #43423d 0 75%, #131312 0) 0 0/4px 4px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--ink); color: var(--ink); font: 400 17px/24px var(--sans); -webkit-text-size-adjust: 100%; scrollbar-color: #8a8880 transparent; }
+body { margin: 0; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd, pre { margin: 0; padding: 0; font: inherit; list-style: none; }
+h1, h2 { font: 500 clamp(32px, 3.3vw, 48px)/1.04 var(--sans); letter-spacing: -.012em; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+canvas { display: block; }
+.m { font: 400 15px/20px var(--mono); text-transform: uppercase; }
+:focus-visible { outline: 2px solid var(--led); outline-offset: 3px; border-radius: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: fixed; z-index: 30; left: 16px; top: 16px; padding: 12px 16px; background: var(--bone); border-radius: 8px; transform: translateY(-90px); } .skip:focus { transform: none; }
+.dark { color: var(--pale); background: var(--ink) var(--field, none); }
+.light { background: var(--bone); }
+section { position: relative; }
+
+/* light off the grooves: thin colored streaks that slide as you scroll */
+.rays { position: fixed; z-index: 9; inset: 0 -40vw; pointer-events: none; will-change: transform; }
+
+/* ---------- keys: two blocks that part, held by a neck ---------- */
+.split { --gap: 4px; display: inline-flex; color: var(--ink); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.split b { font-weight: 400; display: flex; align-items: center; height: 48px; padding: 0 24px; border-radius: 8px; background: currentColor; transition: transform .35s var(--ease); }
+.split b span { color: var(--bone); }
+.split b + svg { flex: none; width: 12px; height: 16px; margin: 16px -4px; fill: currentColor; transition: transform .35s var(--ease); }
+.split b:last-child { position: relative; }
+.split i { position: absolute; right: 8px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--led); }
+.dark .split, .split.pale { color: #e2e0da; } .dark .split b span, .split.pale b span { color: var(--ink); }
+@media (hover: hover) { .split:hover b:first-child { transform: translateX(-3px); } .split:hover b:last-child { transform: translateX(3px); } .split:hover svg { transform: scaleX(1.7) scaleY(.8); } }
+.split:active b:first-child { transform: translateX(2px); } .split:active b:last-child { transform: translateX(-2px); } .split:active svg { transform: scaleX(.6) scaleY(1.2); }
+.plain { display: inline-flex; align-items: center; height: 48px; padding: 0 24px; border-radius: 8px; background: var(--chip); transition: background .2s; } .plain:hover { background: #d0cdc3; }
+
+/* ---------- the floating deck of links ---------- */
+.deck { position: fixed; z-index: 12; top: 16px; left: 50%; transform: translateX(-50%); padding: 8px; border-radius: 10px; background: var(--knurl); color: #bab8b0; box-shadow: 0 8px 24px #23232024; transition: opacity .3s, visibility .3s, transform .5s var(--ease); }
+.deck-in { padding: 4px; border-radius: 4px; background: var(--ink); }
+.deck-row { display: flex; align-items: center; gap: 4px; }
+.mark { display: block; width: 32px; height: 32px; } .mark svg { display: block; width: 100%; height: 100%; border-radius: 2px; }
+.deck nav { display: flex; position: relative; }
+.deck nav a { position: relative; padding: 6px 12px; border-radius: 4px; transition: color .2s; white-space: nowrap; }
+.deck nav a:hover, .deck nav a[aria-current] { color: #fff; }
+.deck nav a i { position: absolute; right: 7px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--led); }
+.pill { position: absolute; left: 0; top: 0; height: 100%; width: 1px; transform-origin: 0 0; background: #3f3e39; border-radius: 4px; opacity: 0; transition: left .45s var(--ease), width .45s var(--ease), opacity .3s; }
+.ticker { height: 20px; margin-top: 4px; overflow: hidden; background: #e2e0da; color: var(--ink); border-radius: 2px; font: 400 12px/20px var(--mono); text-transform: uppercase; white-space: pre; contain: strict; }
+.ticker span { display: inline-block; will-change: transform; }
+.menu { display: none; }
+.away .deck, .away .mini, .away .notes-key { opacity: 0; visibility: hidden; }
+.mini-disc { transform-origin: 42px 28px; } .mini-arm { transform-origin: 80px 11px; }
+.mini { position: fixed; z-index: 11; right: 16px; top: 16px; width: 96px; height: 56px; background: var(--ink); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; transition: opacity .3s, visibility .3s; }
+
+/* ---------- opening: a panel, a groove, and a hole that opens in it ---------- */
+.open { height: 560vh; height: 560svh; background: var(--ink); }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.groove { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--ink); touch-action: pan-y; cursor: grab; } .groove.held { cursor: grabbing; }
+.hero { position: absolute; inset: 0 auto 0 0; width: 50.6%; padding: 0 24px 0 var(--edge); background: var(--bone); display: flex; flex-direction: column; justify-content: center; will-change: transform; }
+.hero h1 { margin: 24px 0 36px; }
+.hero > p:not(.m) { max-width: 520px; color: var(--soft); text-wrap: pretty; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.by { position: absolute; left: var(--edge); top: 28px; padding: 4px 0; color: var(--soft); font-size: 13px; } .by:hover { color: var(--ink); }
+.dive { position: absolute; left: var(--edge); bottom: 44px; display: flex; align-items: center; gap: 10px; color: var(--soft); } .dive svg { width: 20px; height: 20px; }
+.ledger { position: absolute; inset: 0; background: var(--bone); padding: clamp(112px, 20.5vh, 176px) var(--edge) 0; }
+.ledger h2 + p { margin-top: 24px; max-width: 420px; color: var(--soft); text-wrap: pretty; }
+.sum { position: absolute; left: var(--edge); bottom: 112px; }
+.roll { display: flex; height: 1em; overflow: hidden; font: 500 clamp(128px, 19vw, 272px)/1 var(--sans); letter-spacing: -.02em; margin: 0 0 8px -.03em; }
+.roll > span { display: block; height: 1em; } .roll .strip { width: .6em; text-align: center; font-variant-numeric: tabular-nums; will-change: transform; } .roll .strip i { font-style: normal; display: block; height: 1em; }
+.chip { display: inline-block; margin-left: 8px; padding: 0 6px; background: var(--chip); border-radius: 4px; }
+.print { position: absolute; right: calc(var(--edge) + 7vw); bottom: 40px; top: 0; width: 420px; overflow: hidden; }
+.slip { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 20px 28px; font: 400 13px/20px var(--mono); text-transform: uppercase; will-change: transform;
+  background: repeating-linear-gradient(0deg, #9b998f 0 9px, transparent 0 20px) 0 0/1px 100% no-repeat, repeating-linear-gradient(0deg, #9b998f 0 9px, transparent 0 20px) 100% 0/1px 100% no-repeat, repeating-linear-gradient(90deg, #9b998f 0 5px, transparent 0 8px) 0 0/100% 1px no-repeat, repeating-linear-gradient(90deg, #9b998f 0 5px, transparent 0 8px) 0 80px/100% 1px no-repeat, repeating-linear-gradient(90deg, #9b998f 0 5px, transparent 0 8px) 0 100%/100% 1px no-repeat; }
+.slip li { display: flex; margin: 0 -16px; padding: 0 16px; white-space: nowrap; } .slip li span { flex: 1; overflow: hidden; } .slip li span::after { content: " ......................................................"; color: #a9a79e; letter-spacing: 1px; } .slip li em { font-style: normal; padding-left: 6px; }
+.slip .day { justify-content: space-between; color: var(--soft); margin-top: 20px; } .slip .day span::after { content: none; }
+.slip .top { height: 80px; margin: 0 -16px 0; align-items: center; }
+.slip .now { background: var(--ink); color: var(--bone); } .slip .now span::after { color: #6d6b64; }
+.slot-line { position: absolute; right: calc(var(--edge) + 7vw - 12px); bottom: 39px; width: 444px; height: 2px; background: var(--ink); } .slot-line i { position: absolute; left: 0; top: -3px; width: 24px; height: 8px; background: var(--ink); will-change: transform; }
+
+/* ---------- where light turns to dark: the edge is set in type ---------- */
+.tear { height: 340px; overflow: hidden; } .tear canvas { width: 100%; height: 100%; }
+.tear.down { background: var(--bone); } .tear.up { background: var(--ink) var(--field, none); }
+
+/* ---------- the kit ---------- */
+.kit { padding: 72px var(--edge) 96px; }
+.kit > :not(.platter) { position: relative; }
+.kit h2 { max-width: 600px; } .kit h2 + p { margin-top: 24px; max-width: 520px; text-wrap: pretty; color: #dedcd5; }
+.platter { position: absolute; inset: 0; } .platter canvas { position: sticky; margin-left: auto; background: radial-gradient(closest-side, var(--ink) 62%, #23232000); }
+.list { position: relative; margin-top: 88px; width: min(100%, 520px); }
+.list li { width: 264px; margin-top: 72px; } .list li:nth-child(3n+2) { margin-left: 104px; } .list li:nth-child(3n) { margin-left: 208px; }
+.list h3 { margin-bottom: 12px; } .list p { font-size: 15px; line-height: 20px; color: #dedcd5; text-wrap: pretty; }
+
+/* ---------- the folder ---------- */
+.folder { height: 260vh; height: 260svh; }
+.folder .pin { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.win { --g: 0; position: absolute; inset: calc((1 - var(--g)) * 128px) calc((1 - var(--g)) * var(--edge)) calc((1 - var(--g)) * 24px); padding: calc((1 - var(--g)) * 6px); border-radius: calc((1 - var(--g)) * 10px); background: var(--knurl); contain: strict; }
+.win-in { height: 100%; display: grid; grid: 36px 1fr 200px 28px / 236px 1fr; background: var(--ink); color: #dedcd5; font: 400 14px/22px var(--mono); border-radius: 4px; overflow: hidden; }
+.win-top { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; border-bottom: 1px solid var(--rule); color: var(--dim); } .win-top > * { flex: 1; } .win-top .m { text-align: center; } .win-top > :last-child { text-align: right; padding-right: 8px; }
+.sw { display: inline-flex; background: #2f2e2a; border-radius: 4px; } .sw button { padding: 0 8px; border-radius: 4px; color: var(--dim); text-transform: uppercase; transition: color .2s, background .2s; } .sw button[aria-pressed=true] { background: #4a4943; color: #fff; }
+.tree { grid-row: 2/4; overflow: auto; padding: 8px 0 16px; border-right: 1px solid var(--rule); scrollbar-width: thin; scrollbar-color: #55544e transparent; }
+.tree button { display: flex; align-items: center; width: 100%; height: 24px; padding: 0 8px 0 calc(12px + var(--in, 0) * 16px); gap: 8px; text-align: left; text-transform: uppercase; white-space: nowrap; color: #c6c4bc; } .tree button:hover { color: #fff; } .tree button[aria-current] { background: #3a3934; color: #fff; } .tree button:focus-visible { outline-offset: -2px; }
+.tree svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.2; } .tree .arr { width: 8px; transition: transform .25s var(--ease); } .tree [aria-expanded=true] .arr { transform: rotate(90deg); }
+.view { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.view > p { padding: 7px 16px; border-bottom: 1px solid var(--rule); color: var(--dim); text-transform: uppercase; }
+.text { flex: 1; min-height: 0; overflow: auto; counter-reset: n; padding: 12px 84px 12px 0; scrollbar-width: none; }
+.text div { counter-increment: n; display: flex; white-space: pre; min-height: 22px; } .text div::before { content: counter(n); flex: none; width: 44px; margin-right: 12px; padding-right: 10px; text-align: right; color: #7f7d75; }
+.text .h { color: #a9c1dc; } .text code { font: inherit; color: #dba66b; } .text .q { color: var(--dim); }
+.map { position: absolute; right: 0; top: 37px; bottom: 0; width: 64px; border-left: 1px solid var(--rule); background: var(--ink); pointer-events: none; } .map canvas { width: 100%; height: 100%; } .map i { position: absolute; left: 0; right: 0; top: 0; background: #ffffff1a; }
+.term { grid-column: 2; border-top: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; } .term > p { padding: 6px 16px; border-bottom: 1px solid var(--rule); color: var(--dim); text-transform: uppercase; }
+.log { flex: 1; min-height: 0; overflow: auto; padding: 8px 16px; white-space: pre-wrap; cursor: text; scrollbar-width: none; } .log label { display: flex; } .log label span { white-space: pre; color: var(--dim); } .log input { flex: 1; min-width: 0; font: inherit; color: #dba66b; background: none; border: 0; padding: 0; outline: 0; caret-color: var(--led); } .log input::placeholder { color: #8f8d85; opacity: 1; } .log b { font-weight: 400; color: #dba66b; } .log .q { color: var(--dim); }
+.stat { grid-column: 1/-1; display: flex; justify-content: space-between; padding: 0 16px; border-top: 1px solid var(--rule); color: var(--dim); text-transform: uppercase; line-height: 27px; font-size: 13px; }
+
+/* ---------- sleeves ---------- */
+.sleeves { padding: 88px var(--edge) 120px; }
+.sleeves h2 + p { margin-top: 24px; max-width: 560px; color: #dedcd5; text-wrap: pretty; }
+.wall { display: grid; grid-template-columns: 1fr 1fr; gap: 64px 24px; margin-top: 80px; }
+.wall button { display: block; width: 100%; text-align: left; } .wall .pic { position: relative; display: block; aspect-ratio: 2; overflow: hidden; } .wall canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.wall .m { display: flex; justify-content: space-between; margin-top: 16px; } .wall .m span:last-child { color: var(--dim); }
+.cuts { display: flex; gap: 16px; margin: 152px calc(var(--edge) * -1) 0; padding: 0 var(--edge); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--edge); scrollbar-width: none; }
+.cut { flex: none; width: min(770px, 84vw); height: clamp(400px, 66vh, 590px); padding: 8px; border-radius: 10px; background: var(--knurl); scroll-snap-align: start; } .cut > div { height: 100%; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; background: var(--ink); border-radius: 4px; }
+.cut h3 { font: 500 clamp(28px, 3.1vw, 44px)/1.12 var(--sans); letter-spacing: -.012em; max-width: 14em; } .cut h3 span { opacity: 0; } .cut h3 span.on { opacity: 1; }
+.cut p { display: flex; gap: 20px; align-items: center; max-width: 520px; color: #dedcd5; } .cut svg { flex: none; width: 56px; height: 56px; fill: none; stroke: #8a8880; }
+
+/* ---------- price ---------- */
+.price { padding: 40px var(--edge) 72px; }
+.ticket { position: relative; display: flex; margin-top: 56px; min-height: 430px; }
+.ticket > div { background: var(--ink); color: var(--pale); padding: 40px; border-radius: 12px; transition: transform .7s var(--ease); }
+.ticket .main { flex: 1.4; display: flex; flex-direction: column; justify-content: space-between; border-radius: 12px 0 0 12px; -webkit-mask: radial-gradient(circle at 100% 0, #0000 13.5px, #000 14px) 0 0/100% 51% no-repeat, radial-gradient(circle at 100% 100%, #0000 13.5px, #000 14px) 0 100%/100% 51% no-repeat; mask: radial-gradient(circle at 100% 0, #0000 13.5px, #000 14px) 0 0/100% 51% no-repeat, radial-gradient(circle at 100% 100%, #0000 13.5px, #000 14px) 0 100%/100% 51% no-repeat; }
+.ticket .stub { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; border-radius: 0 12px 12px 0; transform-origin: 0 100%; -webkit-mask: radial-gradient(circle at 0 0, #0000 13.5px, #000 14px) 0 0/100% 51% no-repeat, radial-gradient(circle at 0 100%, #0000 13.5px, #000 14px) 0 100%/100% 51% no-repeat; mask: radial-gradient(circle at 0 0, #0000 13.5px, #000 14px) 0 0/100% 51% no-repeat, radial-gradient(circle at 0 100%, #0000 13.5px, #000 14px) 0 100%/100% 51% no-repeat; background-image: repeating-linear-gradient(0deg, #8a8880 0 5px, #0000 0 10px); background-size: 1px calc(100% - 48px); background-position: 0 24px; background-repeat: no-repeat; }
+.torn .stub { transform: translate(20px, 14px) rotate(2.4deg); } .torn .main { transform: rotate(-.4deg); }
+.ticket .roll { font-size: clamp(112px, 18vw, 256px); margin: 24px 0 -8px -.04em; } .ticket .roll .strip { transition: transform .8s var(--ease); }
+.ticket ol { border-top: 1px solid var(--rule); } .ticket li { display: flex; gap: 16px; padding: 12px 0 11px; border-bottom: 1px solid var(--rule); } .ticket li span { color: var(--dim); }
+.pay { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; } .pay .sw { padding: 3px; background: none; border: 1px solid #67655e; border-radius: 8px; height: 48px; } .pay .sw button { padding: 0 20px; border-radius: 5px; } .pay .sw button[aria-pressed=true] { background: var(--bone); color: var(--ink); }
+.small { margin-top: 24px; max-width: 480px; color: var(--soft); font: 400 13px/18px var(--mono); }
+
+/* ---------- questions ---------- */
+.ask { padding: 88px var(--edge) 200px; display: grid; grid-template-columns: 1fr 58%; gap: 32px; }
+.ask-side { position: sticky; top: 144px; align-self: start; height: calc(100svh - 200px); max-height: 640px; display: flex; flex-direction: column; justify-content: space-between; align-items: start; }
+.ask details { border-bottom: 1px solid var(--rule); } .ask summary { display: flex; align-items: center; gap: 12px; padding: 24px 0 23px; cursor: pointer; list-style: none; } .ask summary::-webkit-details-marker { display: none; }
+.ask summary span { color: #9b9990; white-space: nowrap; } .ask summary svg { flex: none; margin-left: auto; width: 24px; height: 24px; padding: 6px; background: #3f3e39; border-radius: 3px; stroke: #fff; stroke-width: 1.3; transition: background .2s; } .ask summary:hover svg { background: #55544e; } .ask summary path:last-child { transform-origin: 6px 6px; transition: transform .3s var(--ease); } .ask [open] summary path:last-child { transform: scaleY(0); }
+.ask details p { padding: 0 48px 28px 0; color: #dedcd5; text-wrap: pretty; }
+@supports (interpolate-size: allow-keywords) { .moving .ask details { interpolate-size: allow-keywords; } .moving .ask details::details-content { height: 0; overflow: clip; transition: height .4s var(--ease), content-visibility .4s allow-discrete; } .moving .ask details[open]::details-content { height: auto; } }
+
+/* ---------- the runout: the groove closes, and the hole opens on the last page ---------- */
+.end { height: 260vh; height: 260svh; background: var(--ink); }
+.last { position: absolute; inset: 0; background: var(--bone); padding: 144px var(--edge) 28px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.last .word { font: 500 clamp(80px, 30.2vw, 560px)/.8 var(--sans); letter-spacing: -.045em; margin-left: -.05em; white-space: nowrap; }
+.last footer { padding-right: 72px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; color: var(--soft); } .last footer a { padding: 8px 0; } .last footer a:hover { color: var(--ink); }
+
+/* ---------- liner notes ---------- */
+.notes-key { position: fixed; z-index: 12; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: flex-end; color: var(--ink); transition: opacity .3s, visibility .3s; }
+.notes-key span { padding: 2px 8px; border-radius: 4px; background: #e2e0da; font: 400 13px/18px var(--mono); text-transform: uppercase; } .notes-key svg { width: 16px; height: 12px; margin: -4px 16px; fill: #e2e0da; transition: transform .35s var(--ease); } .notes-key b { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 6px; background: #e2e0da; font: 400 16px/1 var(--mono); transition: transform .35s var(--ease); }
+@media (hover: hover) { .notes-key:hover span { transform: translateY(-3px); } } .notes-key span { transition: transform .35s var(--ease); } .notes-key:active b { transform: translateY(-3px); }
+dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); overflow: hidden; } dialog::backdrop { background: #131312a6; }
+.sheet { position: absolute; inset: 16px 16px 16px auto; width: min(728px, calc(100% - 32px)); background: #dfddd6; border-radius: 10px; overflow: auto; padding: 24px 16px 48px; overscroll-behavior: contain; }
+.sheet h2 { font: 400 17px/24px var(--mono); letter-spacing: 0; text-transform: uppercase; } .sheet > p { color: var(--soft); } .sheet section { margin-top: 48px; padding-top: 48px; border-top: 1px solid #b9b7ae; } .sheet h3 { margin-bottom: 16px; } .sheet section p { max-width: 640px; margin-top: 12px; text-wrap: pretty; }
+.shut { position: absolute; right: 16px; top: 16px; padding: 12px 16px; border-radius: 6px; background: var(--ink); color: var(--bone); }
+.toc { position: absolute; right: min(748px, 100%); top: 16px; width: 184px; padding: 16px; background: #dfddd6; border-radius: 10px; font-size: 13px; color: var(--soft); } .toc a { display: block; padding: 2px 0; } .toc a:hover { color: var(--ink); } .toc svg { position: absolute; right: -8px; top: 36px; width: 12px; height: 16px; fill: #dfddd6; }
+.moving dialog[open] .sheet { animation: in .55s var(--ease); } .moving dialog[open] .toc { animation: in .7s var(--ease); } .moving dialog[open]::backdrop { animation: dim .3s; } @keyframes in { from { transform: translateX(110%); } } @keyframes dim { from { opacity: 0; } }
+
+/* ---------- words arrive a line at a time, from under their own edge ---------- */
+.ln { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; } .ln > span { display: block; }
+.moving .ln > span { transform: translateY(112%); transition: transform .9s var(--ease); } .moving .ln:nth-child(2) > span { transition-delay: .08s; } .moving .ln:nth-child(3) > span { transition-delay: .16s; }
+.moving .rise { clip-path: inset(0 -20px 100% -20px); transform: translateY(12px); transition: clip-path .9s var(--ease) .15s, transform .9s var(--ease) .15s; }
+.moving .in .ln > span, .moving .in.ln > span { transform: none; } .moving .rise.in, .moving .in > .rise { clip-path: inset(-20px); transform: none; }
+.moving .deck:not(.ready) { transform: translate(-50%, -140%); }
+
+@media (max-width: 1100px) {
+  .print { right: var(--edge); width: 360px; bottom: 100px; } .slot-line { right: calc(var(--edge) - 12px); width: 384px; bottom: 99px; } .ledger h2 + p { max-width: 300px; }
+  .deck nav a { padding: 6px 8px; } .ticket { min-height: 0; } .ticket .main { flex: 1; } .ticket > div { padding: 32px; }
+  .mini { display: none; }
+}
+@media (min-width: 761px) and (max-height: 720px) { .ledger { padding-top: 104px; } .ledger h2 + p { margin-top: 12px; } .ledger h2 { font-size: 32px; } .sum { bottom: 40px; } .ledger .roll { font-size: 160px; } .hero > p.dive { bottom: 24px; } .win { inset: calc((1 - var(--g)) * 104px) calc((1 - var(--g)) * var(--edge)) calc((1 - var(--g)) * 16px); } .ask-side { height: auto; gap: 40px; } }
+@media (max-width: 760px) {
+  html { font-size: 16px; } .m { font-size: 14px; }
+  .deck { left: 12px; right: 12px; top: 12px; transform: none; } .moving .deck:not(.ready) { transform: translateY(-140%); }
+  .deck-row { flex-wrap: wrap; } .menu { display: block; margin-left: auto; padding: 6px 12px; min-height: 36px; } .here { padding-left: 8px; }
+  .deck nav { display: none; order: 3; flex-basis: 100%; flex-direction: column; } .deck.on nav { display: flex; } .deck nav a { padding: 10px 8px; } .deck nav a i { right: auto; left: 72px; top: 12px; } .pill { display: none; } .deck nav a[aria-current] { background: #3f3e39; }
+  .hero { inset: 0 0 auto; width: 100%; height: 66%; padding: 72px var(--edge) 0; } .hero h1 { margin: 12px 0 20px; } .hero > p:not(.m) { line-height: 22px; } .acts { margin-top: 24px; } .by { top: auto; bottom: 8px; padding: 12px 0; } .dive { display: none; }
+  .split b, .plain { padding: 0 18px; }
+  .ledger { padding-top: 104px; } .ledger h2 + p { margin-top: 12px; max-width: none; line-height: 22px; } .sum { top: 296px; bottom: auto; } .ledger .roll { font-size: 104px; margin-bottom: 4px; }
+  .print { left: var(--edge); right: var(--edge); width: auto; top: 456px; bottom: 76px; } .slot-line { left: 12px; right: 12px; width: auto; bottom: 75px; } .slip { font-size: 12px; }
+  .tear { height: 240px; }
+  .kit { padding-top: 40px; } .platter { position: relative; height: 78vw; margin: 32px calc(var(--edge) * -1) 0; } .platter canvas { position: static; } .list { width: auto; margin-top: 24px; } .list li { width: auto; max-width: 300px; margin-top: 48px; } .list li:nth-child(3n+2) { margin-left: 24px; } .list li:nth-child(3n) { margin-left: 48px; }
+  .folder { height: auto; padding: 0 12px; } .folder .pin { position: relative; height: auto; } .win { position: relative; inset: auto; height: 720px; padding: 6px; border-radius: 10px; } .win-in { grid: 40px 190px 1fr 190px 28px / 1fr; font-size: 13px; } .win-top .m { display: none; } .sw button { min-height: 32px; } .tree { grid-row: 2; border-right: 0; border-bottom: 1px solid var(--rule); } .tree button { height: 32px; } .term { grid-column: 1; } .map { display: none; } .text { padding-right: 16px; } .text div::before { width: 28px; } .stat { font-size: 12px; } .log input { font-size: 16px; }
+  .wall { grid-template-columns: 1fr; gap: 40px; margin-top: 48px; } .sleeves { padding-bottom: 72px; } .cuts { margin-top: 88px; } .cut { height: 420px; } .cut > div { padding: 28px 24px; }
+  .ticket { flex-direction: column; margin-top: 40px; } .ticket > div { padding: 28px 24px; } .ticket .roll { font-size: 40vw; margin-top: 12px; }
+  .ticket .main { border-radius: 12px 12px 0 0; -webkit-mask: radial-gradient(circle at 0 100%, #0000 13.5px, #000 14px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 100%, #0000 13.5px, #000 14px) 100% 0/51% 100% no-repeat; mask: radial-gradient(circle at 0 100%, #0000 13.5px, #000 14px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 100%, #0000 13.5px, #000 14px) 100% 0/51% 100% no-repeat; }
+  .ticket .stub { border-radius: 0 0 12px 12px; background-image: repeating-linear-gradient(90deg, #8a8880 0 5px, #0000 0 10px); background-size: calc(100% - 48px) 1px; background-position: 24px 0; -webkit-mask: radial-gradient(circle at 0 0, #0000 13.5px, #000 14px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 0, #0000 13.5px, #000 14px) 100% 0/51% 100% no-repeat; mask: radial-gradient(circle at 0 0, #0000 13.5px, #000 14px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 0, #0000 13.5px, #000 14px) 100% 0/51% 100% no-repeat; }
+  .torn .stub { transform: translate(6px, 16px) rotate(1.6deg); } .pay .sw button { padding: 0 14px; } .ticket li { font-size: 13px; }
+  .ask { grid-template-columns: 1fr; padding: 40px var(--edge) 96px; } .ask-side { position: static; height: auto; } .ask-side .split { display: none; } .ask details p { padding-right: 16px; } .ask summary { padding: 20px 0 19px; }
+  .last { padding-top: 112px; } .toc { display: none; } .sheet { inset: 12px; width: auto; } .notes-key { right: 12px; bottom: 12px; } .notes-key span, .notes-key svg { display: none; }
+}
+@media (max-width: 760px) and (max-height: 740px) { .hero { height: 74%; } }
+@media (max-width: 760px) and (max-height: 620px) { .hero { height: 80%; padding-top: 48px; } .ledger { padding-top: 96px; } .ledger h2 { font-size: 24px; } .sum { top: 248px; } .ledger .roll { font-size: 72px; } .print { top: 356px; bottom: 20px; } .slot-line { bottom: 19px; } .notes-key { display: none; } }
+@media (max-width: 360px) { .split b, .plain { padding: 0 11px; font-size: 13px; } .hero .m { font-size: 12px; } .hero h1 { font-size: 28px; } .slip { font-size: 11px; padding: 0 12px 28px; } }
+/* with motion off, or script off, everything is simply laid out one after the other */
+html:not(.moving) :is(.open, .folder, .end) { height: auto; } html:not(.moving) :is(.stage, .pin) { position: relative; height: auto; overflow: visible; }
+html:not(.moving) .first { position: relative; height: 100vh; height: 100svh; overflow: hidden; } html:not(.moving) .ledger { position: relative; min-height: 860px; } html:not(.moving) .win { position: relative; inset: auto; height: 760px; margin: 0 var(--edge); } html:not(.moving) .last { position: relative; min-height: 80svh; } html:not(.moving) .end .groove { display: none; }
+@media (max-width: 760px) { html:not(.moving) .ledger { min-height: 1160px; } html:not(.moving) .win { margin: 0; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#kit">Skip to the kit</a>
+<div class="rays" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="neck" viewBox="0 0 12 16"><path d="M0 0h4c0 4 1 5 2 5s2-1 2-5h4v16H8c0-4-1-5-2-5s-2 1-2 5H0z"/></symbol><symbol id="neck2" viewBox="0 0 16 12"><path d="M0 0v4c4 0 5 1 5 2S4 8 0 8v4h16V8c-4 0-5-1-5-2s1-2 5-2V0z"/></symbol></svg>
+
+<header class="deck">
+  <div class="deck-in">
+    <div class="deck-row m">
+      <a class="mark" href="#top" aria-label="Runout, back to the start"><svg viewBox="0 0 32 32"></svg></a>
+      <span class="here menu" aria-hidden="true">Runout</span>
+      <nav id="nav" aria-label="Main"><span class="pill" aria-hidden="true"></span><a href="#kit">The kit</a><a href="#folder">Folder</a><a href="#sleeves">Sleeves</a><a href="#price">Price<i></i></a><a href="#questions">Questions</a></nav>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="nav" data-menu>Menu</button>
+    </div>
+    <div class="ticker" aria-hidden="true"><span></span></div>
+  </div>
+</header>
+<svg class="mini" viewBox="0 0 96 56" aria-hidden="true"><g class="mini-disc"><circle cx="42" cy="28" r="23" fill="#33322e" stroke="#67655e"/><circle cx="42" cy="28" r="18" fill="none" stroke="#4f4e48"/><circle cx="42" cy="28" r="13" fill="none" stroke="#4f4e48"/><circle cx="42" cy="28" r="7" fill="#e2e0da"/><path d="M42 23v3" stroke="#232320"/></g><g class="mini-arm"><circle cx="80" cy="11" r="4" fill="#8a8880"/><path d="M80 11 77 35l-6 9" fill="none" stroke="#e2e0da" stroke-width="1.6"/><path d="m72 42-3 5" stroke="#e0402f" stroke-width="3"/></g></svg>
+
+<main>
+<section class="open" id="top">
+  <div class="stage">
+    <div class="first">
+      <canvas class="groove" aria-hidden="true"></canvas>
+      <div class="hero in-later">
+        <a class="by m" href="../../index.html#design">Concept by Aspen Wang</a>
+        <p class="m rise">Release kit for 12-inch and 7-inch</p>
+        <h1><span class="ln"><span>From the last mix</span></span><span class="ln"><span>to the first pressing</span></span></h1>
+        <p class="rise">Side lengths, cutting notes, label art, barcodes and plant forms, already set up in one folder. Drop in your songs and send it to be pressed.</p>
+        <div class="acts rise">
+          <a class="split m" href="#price"><b><span>Get</span></b><svg><use href="#neck"/></svg><b><span>The kit</span><i></i></b></a>
+          <a class="plain m" href="#folder">See the folder</a>
+        </div>
+        <p class="dive m rise"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="9"/><circle cx="10" cy="10" r="5.5"/><circle cx="10" cy="10" r="1.5" fill="currentColor"/></svg>Scroll to drop in</p>
+      </div>
+    </div>
+    <div class="ledger">
+      <h2>The paperwork<br>costs a week<br>Every release</h2>
+      <p>Nobody plans for the part between the studio and the plant. It takes five days before anything gets cut.</p>
+      <div class="sum">
+        <p class="roll" aria-hidden="true"><span>~</span><span class="strip"></span><span class="strip"></span></p>
+        <p class="m"><span class="sr">About 40 </span>Hours per release <span class="chip">5 full days</span></p>
+      </div>
+      <div class="print"><ul class="slip" tabindex="-1">
+        <li class="day top"><b style="font-weight:400;color:var(--ink)">Estimate</b><b style="font-weight:400;color:var(--ink)">Not in the budget</b></li>
+      </ul></div>
+      <div class="slot-line" aria-hidden="true"><i></i></div>
+    </div>
+  </div>
+</section>
+
+<div class="tear down" aria-hidden="true"><canvas></canvas></div>
+<section class="kit dark" id="kit">
+  <div class="platter" aria-hidden="true"><canvas></canvas></div>
+  <h2 class="see"><span class="ln"><span>Every form is</span></span><span class="ln"><span>already in there</span></span></h2>
+  <p class="see rise">One folder holds everything a plant and a cutting engineer will ask you for. Most of it is filled in. The rest is yours to answer once.</p>
+  <ol class="list">
+    <li><h3 class="m see rise">001 / Sides that fit</h3><p class="see rise">Drop in your songs and the kit adds up each side. Go past 22 minutes and it tells you, because a longer side has to be cut quieter.</p></li>
+    <li><h3 class="m see rise">002 / An order that works</h3><p class="see rise">The outside of a record has more room than the middle. The sequence sheet shows which songs want to be near the edge.</p></li>
+    <li><h3 class="m see rise">003 / One cut sheet</h3><p class="see rise">Times, gaps, fades and speed on a single page, ready to read next to the lathe.</p></li>
+    <li><h3 class="m see rise">004 / Labels to size</h3><p class="see rise">Both labels at 100 mm, with the center hole and the bleed already drawn. Set the words and leave the rest alone.</p></li>
+    <li><h3 class="m see rise">005 / Numbers that agree</h3><p class="see rise">Type the catalog number once. It turns up on the labels, the spine, the barcode sheet and the order form.</p></li>
+    <li><h3 class="m see rise">006 / A test pressing list</h3><p class="see rise">What to listen for, in what order, with space to write down the minute it happens.</p></li>
+    <li><h3 class="m see rise">007 / Credits, once</h3><p class="see rise">Names, roles and splits in one file. Everything that needs them reads from there.</p></li>
+    <li><h3 class="m see rise">008 / A line for the runout</h3><p class="see rise">There is a blank ring next to the label where a message can be scratched. The kit asks for yours before the cut, not after.</p></li>
+  </ol>
+</section>
+<div class="tear up" aria-hidden="true"><canvas></canvas></div>
+
+<section class="folder light" id="folder" aria-label="The folder">
+  <div class="pin"><div class="win"><div class="win-in">
+    <div class="win-top"><div><span class="sw" role="group" aria-label="Record size"><button type="button" aria-pressed="true" data-size="12">12-inch</button><button type="button" aria-pressed="false" data-size="7">7-inch</button></span></div><h2 class="m" style="letter-spacing:0;font-size:14px;line-height:20px">This is the whole folder</h2><span></span></div>
+    <div class="tree" role="group" aria-label="Files"></div>
+    <div class="view"><p class="file"></p><div class="text" tabindex="0" role="region" aria-label="File"></div><div class="map" aria-hidden="true"><canvas></canvas><i></i></div></div>
+    <div class="term"><p>Terminal</p><div class="log"><div class="out" role="log"></div><label><span>~/runout-kit &gt; </span><input aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help, sides, press"></label></div></div>
+    <p class="stat"><span></span><span></span></p>
+  </div></div></div>
+</section>
+
+<div class="tear down" aria-hidden="true"><canvas></canvas></div>
+<section class="sleeves dark" id="sleeves">
+  <h2 class="see"><span class="ln"><span>Six gatefolds to start from</span></span></h2>
+  <p class="see rise">Every kit comes with these. Change the words and keep the picture, or throw it out and keep the measurements.</p>
+  <div class="wall"></div>
+  <div class="cuts" tabindex="0" role="region" aria-label="Notes on cutting"></div>
+</section>
+<div class="tear up" aria-hidden="true"><canvas></canvas></div>
+
+<section class="price light" id="price">
+  <h2 class="see"><span class="ln"><span>Buy it once</span></span><span class="ln"><span>Use it for every</span></span><span class="ln"><span>record after that</span></span></h2>
+  <div class="ticket">
+    <div class="main"><p class="m">One time, per size</p><p class="roll" aria-hidden="true"><span>$</span><span class="strip"></span><span class="strip"></span></p><p class="sr" data-price aria-live="polite">48 dollars</p></div>
+    <div class="stub">
+      <ol class="m"></ol>
+      <div class="pay"><span class="sw m" role="group" aria-label="Record size"><button type="button" aria-pressed="true" data-size="12">12-inch</button><button type="button" aria-pressed="false" data-size="7">7-inch</button></span><button class="split pale m" type="button" data-get><b><span>Tear</span></b><svg><use href="#neck"/></svg><b><span>It off</span><i></i></b></button></div>
+    </div>
+  </div>
+  <p class="small" role="status">For bands and small labels pressing their own records</p>
+</section>
+
+<div class="tear down" aria-hidden="true"><canvas></canvas></div>
+<section class="ask dark" id="questions">
+  <div class="ask-side"><h2 class="see"><span class="ln"><span>Before you press</span></span></h2><a class="split m" href="#price"><b><span>Get</span></b><svg><use href="#neck"/></svg><b><span>The kit</span></b></a></div>
+  <div class="faq"></div>
+</section>
+
+<section class="end" aria-label="The end">
+  <div class="stage">
+    <canvas class="groove" aria-hidden="true"></canvas>
+    <div class="last">
+      <a class="split m" href="#top" data-again style="align-self:start"><b><span>Play</span></b><svg><use href="#neck"/></svg><b><span>It again</span></b></a>
+      <div><p class="word">Runout</p>
+      <footer class="m" style="margin-top:40px"><a href="../../index.html">Concept by Aspen Wang</a><a href="../../index.html#design">Back to projects</a></footer></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<button class="notes-key" type="button" aria-haspopup="dialog" aria-label="Liner notes"><span aria-hidden="true">Liner notes</span><svg aria-hidden="true"><use href="#neck2"/></svg><b aria-hidden="true">+</b></button>
+<dialog aria-labelledby="notes-title">
+  <nav class="toc m" aria-label="Liner notes"><a href="#n1">001 / Why a kit</a><a href="#n2">002 / A side</a><a href="#n3">003 / Try this</a><svg aria-hidden="true"><use href="#neck"/></svg></nav>
+  <div class="sheet">
+    <h2 id="notes-title">Liner notes</h2><p class="m">For anyone about to press a record</p>
+    <section id="n1"><h3 class="m">001 / Why a kit</h3><p>A record is finished twice. Once when the last mix is done, and again when a plant has every file it needs to make one.</p><p>The second part is the same every time. The hole is always in the middle, the label is always 100 mm across, and somebody always forgets the catalog number on the spine. So it only has to be worked out once.</p></section>
+    <section id="n2"><h3 class="m">002 / How a side works</h3><p>A 12-inch turns at the same speed from start to finish, but the needle covers about 51 cm a second at the edge and only about 21 near the label. Less groove for each second of music means less detail, so quiet songs do better at the end.</p><p>Bass needs wide grooves and quiet passages need narrow ones. That is why a long, loud side is hard to cut.</p></section>
+    <section id="n3"><h3 class="m">003 / Things to try here</h3><p>Drag the groove at the top of the page and it spins under your hand.</p><p>Type in the folder's terminal. It knows a few commands, and it will press you a copy.</p><p>Hold the pointer over a sleeve to see it in color, or tap it on a phone.</p><p>Tear the ticket.</p></section>
+    <button class="shut m" type="button">Close</button>
+  </div>
+</dialog>
+<script src="deck.js"></script>
+<script src="runout.js"></script>
+</body>
+</html>

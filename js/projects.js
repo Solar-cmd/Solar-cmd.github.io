@@ -94,7 +94,7 @@
   /* ---------- the design sites: a picture of each, set in characters until it comes to the front ---------- */
   const CELL = 9, SET = "#%&$@*+=/<>?{}0123456789";
   const picture = (slot) => {
-    const box = slot.querySelector(".art"), link = slot.querySelector("a.key"), name = slot.dataset.site, up = (slot.dataset.at ?? 0) / 100; // which part of the picture to keep when the card is wider
+    const box = slot.querySelector(".art"), link = slot.querySelector("a.key"), name = slot.dataset.site, up = innerWidth <= 720 ? (slot.dataset.at ?? 0) / 100 : 0; // which part of the picture to keep when the card is wider
     const img = new Image(), sheet = document.createElement("canvas"), type = document.createElement("canvas"), pen = sheet.getContext("2d");
     let cols = 0, rows = 0, order = [], at = 0, want = 0, brushed = new Map(), ready = false, w = 0;
     img.alt = "";
@@ -144,8 +144,10 @@
     });
     return {
       seconds: 0, show() {},
-      fetch() { if (!img.src) img.src = `design/shots/${name}${innerWidth <= 720 ? "-s" : ""}.webp`; },
+      fetch() { if (!img.src) img.src = `design/shots/${name}${innerWidth <= 720 ? "-s" : ""}.webp`; img.style.objectPosition = `50% ${up * 100}%`; },
       front(on) { want = on ? 1 : 0; if (UI.still) sheet.hidden = true; },
+      /* the picture, with none of the characters: it is about to grow, or has just shrunk back */
+      clear() { want = 1; at = order.length; brushed.clear(); if (ready) pen.clearRect(0, 0, sheet.width, sheet.height); },
       tick(dt) {
         if (!ready || sheet.hidden) return;
         if (box.clientWidth && Math.abs(box.clientWidth - w) > 1) lay();
@@ -245,10 +247,12 @@
     close();
     front?.front?.(false);
     front = null;
-    Carousel.use(set);
+    // quietly means the page was just opened, perhaps by the way back from one of the sites
+    Carousel.use(set, quietly ? Math.max(0, Carousel.all.filter((s) => s.dataset.set === set).findIndex((s) => s.dataset.site === opened.get())) : 0);
     if (set === "design") fetchAll();
     mark();
     if (quietly) return;
+    opened.set("");
     Carousel.enter();
     Carousel.resize();
     Carousel.update(0);
@@ -259,9 +263,77 @@
     b.addEventListener("click", () => swap(b.dataset.show));
     b.addEventListener("pointerenter", () => { if (b.dataset.show === "design") fetchAll(); }); // a head start on the pictures
   });
+  /* ---------- opening a design site, and coming back from it ---------- */
+  // The card's picture lifts off the ring, its corners move out to the window's, and then the page is loaded.
+  // Coming back it starts full size and lands on its card. Drawn here and not left to the browser's own page
+  // transitions, which some browsers don't have and others drop halfway. Which site was opened is kept,
+  // so the way back leads to the same card.
+  const opened = { get() { try { return sessionStorage.opened; } catch { return undefined; } }, set(name) { try { sessionStorage.opened = name; } catch { /* private mode */ } } };
+  const slotOf = (name) => Carousel.all.find((slot) => slot.dataset.site === name);
+  const p = [{}, {}, {}, {}], glide = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2);
+  let flight = null;
+  /* a w by h box, bent so its corners sit on the four points: how a flat picture looks on a turned card */
+  const bend = (w, h) => {
+    const [o, r, q, d] = p, x1 = r.x - q.x, x2 = d.x - q.x, y1 = r.y - q.y, y2 = d.y - q.y, sx = o.x - r.x + q.x - d.x, sy = o.y - r.y + q.y - d.y;
+    const den = x1 * y2 - x2 * y1, g = (sx * y2 - x2 * sy) / den, k = (x1 * sy - sx * y1) / den;
+    return `matrix3d(${[(r.x - o.x + g * r.x) / w, (r.y - o.y + g * r.y) / w, 0, g / w, (d.x - o.x + k * d.x) / h, (d.y - o.y + k * d.y) / h, 0, k / h, 0, 0, 1, 0, o.x, o.y, 0, 1].map((n) => n.toFixed(8)).join()})`;
+  };
+  const lift = (slot) => {
+    const art = slot.querySelector(".art"), el = document.createElement("div"), img = el.appendChild(document.createElement("img"));
+    el.className = "flight"; img.alt = ""; img.decoding = "sync"; img.src = art.querySelector("img").src; img.style.objectPosition = art.querySelector("img").style.objectPosition;
+    cards.get(slot).clear();
+    art.style.visibility = "hidden";
+    document.body.append(el);
+    let raf = 0;
+    const pose = (k) => { // 0 on the card, 1 filling the window
+      const i = Carousel.slots.indexOf(slot), W = innerWidth, H = innerHeight, w = art.offsetWidth, h = art.offsetHeight, u = art.offsetLeft - Carousel.w / 2, v = art.offsetTop - Carousel.h / 2;
+      [[u, v, 0, 0], [u + w, v, W, 0], [u + w, v + h, W, H], [u, v + h, 0, H]].forEach(([a, b, x, y], n) => { const c = Carousel.project(i, a, b, p[n]); c.x += (x - c.x) * k; c.y += (y - c.y) * k; });
+      const bw = w + (W - w) * k, bh = h + (H - h) * k;
+      el.style.width = bw + "px"; el.style.height = bh + "px"; el.style.transform = bend(bw, bh);
+    };
+    const fill = () => { el.style.width = "100%"; el.style.height = "100%"; el.style.transform = "none"; };
+    const run = (from, to, ms, done) => {
+      cancelAnimationFrame(raf);
+      let start = 0;
+      const step = (now) => { start ||= now; const k = Math.min(1, (now - start) / ms); pose(from + (to - from) * glide(k)); if (k < 1) raf = requestAnimationFrame(step); else done(); };
+      raf = requestAnimationFrame(step);
+    };
+    const land = () => { el.remove(); art.style.visibility = ""; if (flight === me) flight = null; };
+    const me = { grow: (then) => { pose(0); run(0, 1, 620, () => { fill(); then(); }); }, fill, shrink: () => run(1, 0, 680, land), land };
+    return me;
+  };
+  Carousel.all.forEach((slot) => {
+    const link = slot.dataset.site && slot.querySelector(".project-keys a");
+    if (!link) return;
+    // a head start on the page, so it is there by the time the picture has grown
+    slot.addEventListener("pointerenter", () => { const l = document.createElement("link"); l.rel = "prefetch"; l.href = link.href; document.head.append(l); }, { once: true });
+    link.addEventListener("click", (e) => {
+      opened.set(slot.dataset.site);
+      if (UI.still || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !slot.querySelector(".art img")?.naturalWidth) return;
+      e.preventDefault();
+      if (flight) return;
+      flight = lift(slot);
+      flight.grow(() => { location.href = link.href; });
+    });
+  });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") flight?.shrink(); }); // Escape also stops a page from loading
+  addEventListener("pageshow", (e) => { if (e.persisted && flight) UI.still ? flight.land() : flight.shrink(); }); // kept by the browser as it was left: full size
+  addEventListener("pagehide", () => flight?.fill());
+
   // the design sites link back here
-  if (location.hash === "#design") swap("design", true);
+  // (and so does the browser's own back button, when the page has to be loaded again)
+  const kind = performance.getEntriesByType("navigation")[0]?.type, returned = kind === "back_forward" && opened.get();
+  const from = kind === "reload" ? "" : returned || (location.hash === "#design" && document.referrer.startsWith(location.origin) && document.referrer.match(/\/design\/(\w+)\//)?.[1]);
+  if (from) opened.set(from);
+  if (location.hash === "#design" || returned) swap("design", true);
   mark();
+  if (from && slotOf(from) && !UI.still && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    flight = lift(slotOf(from));
+    flight.fill();
+    const img = slotOf(from).querySelector(".art img");
+    // main.js lays the page out next, so the card is not there to land on until a frame later
+    Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 500))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { Page.settle(); flight?.shrink(); })));
+  }
 
   window.Projects = {
     /* ready: the ring is built and on screen */

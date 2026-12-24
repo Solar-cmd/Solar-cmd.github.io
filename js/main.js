@@ -2,6 +2,7 @@
 (() => {
   const root = document.documentElement;
   const hero = document.querySelector(".hero"), hint = document.querySelector(".hint"), name = document.querySelector(".nav-name");
+  const foot = document.querySelector(".footer"), email = document.querySelector(".email");
   const work = document.querySelector(".work"), boot = document.getElementById("boot");
   const quiet = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -11,8 +12,12 @@
   const wordsIn = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
   const title = document.querySelector(".work h2");
 
-  let vh = innerHeight, workTop = 0, at = scrollY, last = performance.now(), width = 0, height = 0, dots = 0, words = [], seen = 0, drawn = "";
+  let vh = innerHeight, workTop = 0, footTop = 0, at = scrollY, last = performance.now(), width = 0, height = 0, dots = 0, words = [], seen = 0, drawn = "";
 
+  const measure = () => {
+    workTop = work.getBoundingClientRect().top + scrollY;
+    footTop = foot.getBoundingClientRect().top + scrollY;
+  };
   const resize = () => {
     // A phone's address bar changes only the window's height, not the layout, which is in svh. Then only the canvases follow.
     if (innerWidth === width && hero.clientHeight === vh && devicePixelRatio === dots) {
@@ -26,7 +31,7 @@
     height = innerHeight;
     dots = devicePixelRatio;
     vh = hero.clientHeight;
-    workTop = work.getBoundingClientRect().top + scrollY;
+    measure();
     // the scroll distances grow and shrink with the window, so stay at the same moment of the page
     if (was && was.y > 0) {
       at = was.y >= was.workTop ? workTop + was.y - was.workTop : (was.y / was.workTop) * workTop;
@@ -137,7 +142,7 @@
   addEventListener("pointercancel", release);
   addEventListener("click", (e) => {
     // clicks on open sky ripple it
-    if (!loading && !e.target.closest("a, button, .slot > *, .footer")) Sky.ripple(e.clientX, e.clientY);
+    if (!loading && !e.target.closest("a, button, .slot > *, .under")) Sky.ripple(e.clientX, e.clientY);
   });
 
   addEventListener("wheel", skip, { passive: true });
@@ -172,7 +177,7 @@
 
     // the timeline trails the scroll a little, so a wheel's steps don't show
     at = Glyphs.still || Math.abs(y - at) > vh * 4 ? y : at + (y - at) * (1 - Math.exp(-dt * 11));
-    const p1 = clamp((at / vh - 0.04) / 1.05), p2 = clamp((at / vh - 2.15) / 1.0);
+    const p1 = clamp((at / vh - 0.04) / 1.05), p2 = clamp((at / vh - 2.15) / 1.0), p3 = Glyphs.still ? 0 : clamp((at + innerHeight - footTop) / foot.clientHeight);
 
     Sky.scroll(clamp(at / (workTop + 1)), 1 - 0.6 * clamp((at - workTop + vh * 0.7) / (vh * 0.7)));
     Sky.quiet = p1 < 0.15 ? words : p2 < 0.04 ? [hint.getBoundingClientRect(), Glyphs.word].filter(Boolean) : y > workTop - vh ? [wordsIn(title), ...calm.map((el) => el.getBoundingClientRect())] : [];
@@ -183,7 +188,7 @@
     // a still page is drawn again only when something about it is different
     const state = Glyphs.still ? [y, Carousel.rot, mouse.x, mouse.y, mouse.on].join() : "";
     const rest = Glyphs.easy && (p1 === 0 || p2 === 1);
-    if ((!state || state !== drawn) && !(rest && resting)) Glyphs.draw(dt, p1, p2, visible);
+    if ((!state || state !== drawn) && !(rest && resting)) Glyphs.draw(dt, p1, p2, visible, p3, p3 && email.getBoundingClientRect());
     resting = rest;
     drawn = state;
 
@@ -194,12 +199,17 @@
     hero.classList.toggle("grab", Glyphs.phase === "sphere");
   };
 
+  // a link straight to a part of the page goes there at once, without a tour of what is above it
+  const linked = document.getElementById(location.hash.slice(1));
+  window.Page = { settle() { if (scrollY < 1) linked?.scrollIntoView({ behavior: "instant" }); at = seen = scrollY; } };
+
   setStill();
+  Page.settle();
   Sky.quiet = words; // with motion off the sky is drawn once, so this has to be known first
   Sky.start();
-  if (loading && (scrollY > vh * 0.3 || document.getElementById(location.hash.slice(1))?.closest(".work, .footer"))) arrive();
+  if (loading && (scrollY > vh * 0.3 || linked?.closest(".work, .footer"))) arrive();
   quiet.addEventListener("change", setStill);
   addEventListener("resize", resize);
-  new ResizeObserver(() => { workTop = work.getBoundingClientRect().top + scrollY; Carousel.place(); }).observe(document.body);
+  new ResizeObserver(() => { measure(); Carousel.place(); }).observe(document.body);
   requestAnimationFrame(loop);
 })();
